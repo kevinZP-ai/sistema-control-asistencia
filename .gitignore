@@ -1,0 +1,19 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs y editores
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Secretos y entorno local
+.env
+.env.local
+
+# Compilados y logs
+target/
+build/
+*.log
