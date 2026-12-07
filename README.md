@@ -10,7 +10,7 @@ Aplicativo web para el registro de **entrada y salida** (con fecha y hora exacta
 ## Documentación del Proyecto
 
 - **Especificación de Requisitos de Software (SRS — PDF):** [docs/sprint-1/SRS-Sistema-Control-Asistencia.pdf](docs/sprint-1/SRS-Sistema-Control-Asistencia.pdf)
-- **Especificación de Requisitos de Software (SRS — Markdown):** [docs/sprint-1/SRS-Sistema-Control-Asistencia.md](docs/sprint-1/SRS-Sistema-Control-Asistencia.md)
+- **Especificación de Requisitos de Software (SRS — Word):** [docs/sprint-1/SRS-Sistema-Control-Asistencia.docx](docs/sprint-1/SRS-Sistema-Control-Asistencia.docx)
 - **Diagramas UML y Modelo Entidad-Relación (`docs/sprint-1/diagramas/`):**
   - `01-modelo-er-conceptual-logico.drawio` / `.png`
   - `02-uml-casos-de-uso.drawio` / `.png`
