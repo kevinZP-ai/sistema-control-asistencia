@@ -9,7 +9,8 @@
 | **Fecha** | 7 de diciembre de 2026 |
 | **Tecnología Prevista** | Java Spring Boot y PostgreSQL |
 | **Ámbitos de Apoyo de IA** | Diseño de base de datos y generación de reportes |
-| **Estado** | Línea base de especificación |
+| **Repositorio GitHub** | [https://github.com/kevinZP-ai/sistema-control-asistencia](https://github.com/kevinZP-ai/sistema-control-asistencia) |
+| **Estado** | Línea base consolidada — Lista para implementación |
 
 ---
 
@@ -30,7 +31,9 @@
    - [3.1 Requisitos Funcionales (RF-01 a RF-22)](#31-requisitos-funcionales-rf-01-a-rf-22)
    - [3.2 Requisitos No Funcionales (RNF-01 a RNF-09)](#32-requisitos-no-funcionales-rnf-01-a-rnf-09)
    - [3.3 Matriz de Trazabilidad](#33-matriz-de-trazabilidad)
-4. [Historias de Usuario (Quién es, Qué quiere, Para qué y Criterios)](#4-historias-de-usuario-quién-es-qué-quiere-para-qué-y-criterios)
+4. [Backlog del Producto e Historias de Usuario](#4-backlog-del-producto-e-historias-de-usuario)
+   - [4.1 Product Backlog Priorizado](#41-product-backlog-priorizado)
+   - [4.2 Detalle de Historias de Usuario (HU-01 a HU-16)](#42-detalle-de-historias-de-usuario-hu-01-a-hu-16)
 5. [Modelo de Datos Conceptual y Lógico (Modelo Entidad-Relación)](#5-modelo-de-datos-conceptual-y-lógico-modelo-entidad-relación)
    - [5.1 Diagrama Entidad-Relación (3FN)](#51-diagrama-entidad-relación-3fn)
    - [5.2 Diccionario de entidades, claves y reglas](#52-diccionario-de-entidades-claves-y-reglas)
@@ -44,7 +47,7 @@
    - [6.5 Diagramas de Estados — Novedad y Asistencia Diaria](#65-diagramas-de-estados--novedad-y-asistencia-diaria)
    - [6.6 Diagrama de Componentes / Arquitectura Lógica](#66-diagrama-de-componentes--arquitectura-lógica)
 7. [Prototipos Visuales de Referencia (Mockups)](#7-prototipos-visuales-de-referencia-mockups)
-8. [Aspectos por Validar antes de la Implementación](#8-aspectos-por-validar-antes-de-la-implementación)
+8. [Decisiones Operativas y Técnicas Confirmadas](#8-decisiones-operativas-y-técnicas-confirmadas)
 
 ---
 
@@ -52,13 +55,13 @@
 
 ### 1.1 Propósito del documento
 
-Esta **Especificación de Requisitos de Software (SRS)** establece la línea base técnica y funcional para el proyecto **Sistema de Control de Asistencia**. Su finalidad es documentar con rigor, trazabilidad y lenguaje verificable el planteamiento del proyecto, el problema organizacional identificado, la solución propuesta mediante un aplicativo web, los perfiles de usuario, los requisitos funcionales y no funcionales, las historias de usuario, el modelo conceptual y lógico de base de datos y los diagramas UML, sirviendo como referencia formal para las etapas de diseño físico, desarrollo y pruebas del sistema.
+Esta **Especificación de Requisitos de Software (SRS)** establece la línea base técnica y funcional del proyecto **Sistema de Control de Asistencia**, sirviendo como contrato de referencia verificable para las fases de diseño físico, desarrollo y pruebas.
 
 ### 1.2 Contexto y justificación del proyecto
 
-El control de asistencia del talento humano es un proceso operativo crítico en cualquier organización: determina la disponibilidad real de los equipos de trabajo, sustenta el cumplimiento de horarios laborales, documenta permisos e incapacidades y sirve como insumo directo para la gestión administrativa y de nómina. Sin embargo, en numerosas organizaciones pequeñas y medianas este control continúa ejecutándose de manera artesanal —mediante planillas de papel, archivos de Excel editados manualmente y comunicaciones informales por mensajería o correo electrónico—, lo cual introduce errores humanos, retrasos en la detección de inasistencias, pérdida de trazabilidad y sobrecarga operativa en los cierres quincenales o mensuales.
+El control de asistencia del talento humano es un proceso operativo clave para conocer la disponibilidad real de los equipos, sustentar el cumplimiento de horarios, respaldar permisos e incapacidades y proveer insumos confiables a la gestión administrativa y de nómina.
 
-Frente a esta realidad, el proyecto plantea diseñar y construir un **aplicativo web centralizado de control de asistencia** respaldado por **Java Spring Boot** y **PostgreSQL**, incorporando el apoyo de **Inteligencia Artificial (IA)** en dos puntos estratégicos de alto valor: la estructuración y validación del modelo de datos relacional durante la fase de ingeniería, y la generación asistida de reportes e informes ejecutivos de solo lectura durante la operación del sistema.
+Para modernizar este proceso en organizaciones pequeñas y medianas, el proyecto propone un **aplicativo web centralizado** sobre **Java Spring Boot** y **PostgreSQL**, integrando apoyo de **Inteligencia Artificial (IA)** en dos puntos específicos: el diseño del modelo de datos relacional y la generación asistida de reportes ejecutivos de solo lectura.
 
 ### 1.3 Objetivos del proyecto (General y Específicos)
 
@@ -87,17 +90,17 @@ Frente a esta realidad, el proyecto plantea diseñar y construir un **aplicativo
 
 ### 1.5 Suposiciones y reglas base del proyecto
 
-El alcance y comportamiento del sistema se fundamentan en las siguientes suposiciones operativas y reglas base:
+El diseño y operación del sistema parten de las siguientes premisas base:
 
-| ID | Suposición / Regla base | Justificación |
+| ID | Premisa / Regla base | Justificación |
 |---|---|---|
-| **SUP-01** | **Organización única (single-tenant) tamaño PyME** (hasta ~500 empleados) bajo una sola zona horaria oficial. | Permite dimensionar concurrencia realista sin la complejidad prematura de multi-empresa ni múltiples husos horarios. |
-| **SUP-02** | **Marcación web responsive únicamente de `ENTRADA` y `SALIDA`** registrando y mostrando siempre la **fecha y hora exacta oficial del servidor** (`YYYY-MM-DD HH:mm:ss`), sin hardware biométrico físico en el MVP. | Se ajusta al stack previsto sin hardware adicional, agiliza el registro diario y evita alteraciones del reloj local del dispositivo. |
-| **SUP-03** | **Turnos parametrizables sin tiempo de tolerancia y calendario de `dias_festivos`.** Cualquier `ENTRADA` posterior a `hora_entrada` se clasifica directamente como `RETARDO` contando los minutos desde `hora_entrada`; las ausencias se marcan únicamente en días laborables no festivos sin entrada ni novedad aprobada. | Elimina ambigüedades en el cálculo de puntualidad y evita generar falsas ausencias en festivos. |
-| **SUP-04** | **Departamentos con supervisor asignable.** Cada empleado pertenece a un departamento; el supervisor consulta el estado diario de su área y gestiona novedades. | Refleja la operación real de equipos y delimita el alcance de visibilidad entre áreas. |
-| **SUP-05** | **Control de acceso basado en roles (RBAC)** mediante credenciales corporativas (correo y contraseña). | Protege información laboral y garantiza responsabilidad individual sobre cada registro y aprobación. |
-| **SUP-06** | **Ajustes auditados no destructivos.** Las correcciones por olvido o error de marcación no eliminan ni sobrescriben el dato original; registran un evento de ajuste con motivo y usuario autorizador. | Preserva el valor probatorio e integridad histórica ante auditorías internas o laborales. |
-| **SUP-07** | **Doble alcance del apoyo de IA:** (1) diseño conceptual/lógico del modelo de datos; (2) asistente de reportes en lenguaje natural (solo lectura, sin alteración de datos) y generación de resúmenes ejecutivos sustentados únicamente en cifras reales. | Aporta valor analítico tangible eliminando riesgos de SQL arbitrario o datos inventados. |
+| **SUP-01** | **Escala PyME** (hasta ~500 empleados) bajo una sola zona horaria oficial. | Permite dimensionar concurrencia realista en la primera versión. |
+| **SUP-02** | **Registro web exclusivo de `ENTRADA` y `SALIDA`** con hora oficial del servidor (`YYYY-MM-DD HH:mm:ss`). | Evita alteraciones del reloj local del dispositivo y agiliza el registro diario. |
+| **SUP-03** | **Evaluación estricta sin tiempo de tolerancia y respeto de `dias_festivos`.** | Elimina ambigüedades en puntualidad y evita falsas ausencias en festivos. |
+| **SUP-04** | **Estructura por departamentos con supervisor asignable.** | Delimita la visibilidad operativa y la aprobación de novedades por área. |
+| **SUP-05** | **Acceso autenticado con control por roles (RBAC).** | Protege datos laborales y garantiza responsabilidad individual por acción. |
+| **SUP-06** | **Ajustes auditados no destructivos.** | Preserva la integridad histórica y el valor probatorio ante auditorías. |
+| **SUP-07** | **Asistente de IA estrictamente de solo lectura** sustentado en cifras reales. | Aporta análisis ejecutivo sin riesgos de SQL arbitrario ni alteración de datos. |
 
 ---
 
@@ -105,15 +108,7 @@ El alcance y comportamiento del sistema se fundamentan en las siguientes suposic
 
 ### 2.1 Planteamiento e identificación del problema
 
-En las organizaciones que aún carecen de un sistema dedicado para controlar la asistencia de su personal, el seguimiento diario depende de registros manuales (formatos físicos en portería, planillas compartidas en Excel o mensajes informales). Esta forma de operar no solo es ineficiente, sino que genera un vacío de control real sobre la jornada laboral.
-
-En el día a día se observan los siguientes **síntomas y causas raíz**:
-
-- **Falta de confiabilidad en las horas registradas:** Al no existir una fuente única de tiempo oficial, las horas anotadas a mano o reportadas por el propio colaborador son propensas a olvidos, redondeos arbitrarios, errores de transcripción o alteraciones posteriores sin dejar rastro.
-- **Ceguera operativa durante la jornada:** Los supervisores y el área de Recursos Humanos carecen de un tablero unificado que les indique a primera hora quién ingresó a tiempo, quién registró retardo, quién no se presentó y quién cuenta con un permiso aprobado; los problemas suelen descubrirse días o semanas después.
-- **Novedades fragmentadas en canales informales:** Las incapacidades médicas, permisos remunerados, vacaciones y solicitudes de corrección circulan por correos sueltos o grupos de WhatsApp. Al no estar integradas con el control diario, es frecuente que un empleado con incapacidad aprobada aparezca como ausente injustificado en el consolidado final.
-- **Cambios de personal y horario sin trazabilidad histórica:** Cuando un colaborador cambia de turno o de departamento, sobrescribir sus datos en una hoja de cálculo altera los cálculos de semanas anteriores o deja registros huérfanos.
-- **Cierres administrativos lentos y sin análisis ejecutivo:** Consolidar horas, retardos, ausencias y festivos al final de la quincena exige cruzar múltiples archivos manualmente, consumiendo horas de trabajo administrativo sin ofrecer tendencias claras para la toma de decisiones.
+En organizaciones que carecen de un sistema dedicado de control de asistencia, el seguimiento diario depende de registros manuales (formatos físicos en portería, hojas de cálculo compartidas o mensajes informales). Esta operación genera falta de confiabilidad en los horarios registrados, ceguera operativa durante la jornada, extravío de soportes de novedades y cierres administrativos lentos.
 
 **Formulación central del problema:** *¿Cómo centralizar, auditar y automatizar el control de entrada, salida, retardos, ausencias y novedades del personal en una organización, garantizando trazabilidad histórica con fecha y hora exacta y generando reportes oportunos que respalden la gestión operativa y de Recursos Humanos?*
 
@@ -131,24 +126,15 @@ En el día a día se observan los siguientes **síntomas y causas raíz**:
 
 ### 2.2 Propuesta de solución a través del aplicativo web
 
-Para resolver integralmente la problemática descrita, se propone el desarrollo de un **aplicativo web centralizado de Control de Asistencia** sobre **Java Spring Boot** y **PostgreSQL**, accesible desde computador de escritorio y navegador móvil sin necesidad de instalar software adicional ni adquirir relojes biométricos físicos en la primera versión.
-
-#### Cómo resuelve el aplicativo web cada frente del problema
-
-1. **Registro web veraz en máximo dos clics con reloj oficial del servidor (Módulo de Marcaciones):** El empleado inicia sesión con sus credenciales corporativas y registra únicamente su **`ENTRADA`** y su **`SALIDA`**. El servidor captura automáticamente la **fecha y hora exacta oficial** (`YYYY-MM-DD HH:mm:ss`), impide secuencias inválidas o clics duplicados (ventana de 60 segundos) y entrega un comprobante inmediato. Si la entrada supera la `hora_entrada` del turno vigente (sin tiempo de tolerancia), el aplicativo clasifica la jornada como `RETARDO` al instante y calcula los minutos transcurridos; al final del día laboral (excluyendo fechas registradas en `dias_festivos`), identifica automáticamente las ausencias injustificadas. Cualquier corrección excepcional por olvido queda trazada como ajuste manual auditado sin borrar la marca original.
-2. **Administración estructurada de personal, turnos históricos y festivos (Módulo de Empleados):** Recursos Humanos administra departamentos, supervisores, empleados (con borrado lógico para proteger el historial), plantillas de turnos con sus días laborables y el calendario oficial de días festivos. Al cambiar de turno a un empleado, el aplicativo cierra automáticamente la vigencia anterior e inicia la nueva sin solapamientos ni alteración de reportes pasados.
-3. **Flujo formal y sincronizado de novedades (Módulo de Novedades):** Los colaboradores radican incapacidades, vacaciones, permisos o correcciones desde la misma plataforma web, adjuntando soporte cuando el tipo lo exige. El supervisor del departamento o RR.HH. revisa la solicitud en una bandeja centralizada y la aprueba o rechaza (con comentario obligatorio al rechazar). En cuanto se aprueba una novedad que justifica ausencia, el aplicativo actualiza automáticamente todas las jornadas laborables no festivas comprendidas en ese rango a estado `JUSTIFICADO`.
-4. **Reportes operativos inmediatos y análisis ejecutivo asistido por IA (Módulo de Reportes e IA):** Supervisores y RR.HH. consultan en tiempo real indicadores clave (puntualidad, ausentismo, retardos, novedades) filtrados por fechas, área o empleado, con exportación directa a **CSV** y **PDF**. Adicionalmente, el asistente de IA integrado permite formular consultas en lenguaje natural (traducidas de forma segura a filtros de solo lectura respetando el rol) y genera resúmenes ejecutivos basados exclusivamente en los datos reales del sistema, degradando de forma elegante hacia los reportes estándar si el servicio externo de IA no está disponible.
-
-#### Correspondencia Problema -> Solución en el Aplicativo Web -> Beneficio
+Para resolver integralmente los problemas identificados se propone un **aplicativo web responsive de Control de Asistencia** (Java Spring Boot y PostgreSQL) organizado en cuatro módulos integrados: **Empleados, Turnos y Festivos**, **Marcaciones y Asistencia Diaria**, **Novedades** y **Reportes con apoyo de IA**. La siguiente matriz detalla cómo cada capacidad del aplicativo atiende directamente un problema concreto:
 
 | Problema | Solución implementada en el aplicativo web | Beneficio directo |
 |---|---|---|
-| `PROB-01` Registro vulnerable | Marcación web autenticada de `ENTRADA` y `SALIDA` con fecha y hora exacta del servidor, validación de secuencia y ajustes auditados no destructivos. | Elimina alteraciones de hora local y crea un respaldo laboral íntegro y auditable. |
-| `PROB-02` Detección tardía | Evaluación instantánea de retardo (sin tolerancia), tablero diario en tiempo real y cierre automático diario de ausencias respetando días festivos. | Permite a supervisores y RR.HH. conocer el estado real del personal el mismo día. |
-| `PROB-03` Novedades dispersas | Bandeja formal de solicitudes con estados (`PENDIENTE`, `APROBADA`, `RECHAZADA`, `CANCELADA`), soporte documental y actualización automática a `JUSTIFICADO`. | Cero pérdida de incapacidades o permisos y coherencia automática con la asistencia diaria. |
-| `PROB-04` Reportes lentos | Reportes filtrables con KPIs automáticos, exportación CSV/PDF y asistente de IA de solo lectura con resúmenes ejecutivos. | Reduce horas de consolidación manual a segundos y entrega hallazgos accionables a gerencia. |
-| `PROB-05` Datos desactualizados | Gestión centralizada de empleados, departamentos, supervisores y asignaciones de turno con historial de vigencias no solapadas. | Garantiza cálculos históricos exactos aun cuando los empleados cambien de área o turno. |
+| `PROB-01` Registro vulnerable | Marcación web autenticada de `ENTRADA` y `SALIDA` (máximo 2 clics) con fecha y hora exacta oficial del servidor, validación anti-duplicado (60 s) y ajustes auditados no destructivos. | Elimina alteraciones de hora local y crea un respaldo laboral íntegro y auditable. |
+| `PROB-02` Detección tardía | Evaluación instantánea de retardo (sin tolerancia), tablero diario en tiempo real y cierre automático de ausencias en días laborables excluyendo `dias_festivos`. | Permite a supervisores y RR.HH. conocer el estado real del personal el mismo día. |
+| `PROB-03` Novedades dispersas | Bandeja formal de solicitudes (`PENDIENTE`, `APROBADA`, `RECHAZADA`, `CANCELADA`), soporte documental obligatorio según tipo y actualización automática de jornadas a `JUSTIFICADO`. | Cero pérdida de incapacidades o permisos y coherencia automática con la asistencia diaria. |
+| `PROB-04` Reportes lentos | Reportes filtrables con KPIs automáticos, exportación CSV/PDF y asistente de IA de solo lectura con resúmenes ejecutivos y degradación elegante. | Reduce horas de consolidación manual a segundos y entrega hallazgos accionables a gerencia. |
+| `PROB-05` Datos desactualizados | Maestro centralizado de empleados (con borrado lógico), departamentos, supervisores y asignaciones de turno con historial de vigencias no solapadas. | Garantiza cálculos históricos exactos aun cuando los empleados cambien de área o turno. |
 
 ---
 
@@ -251,7 +237,32 @@ Quedan explícitamente **fuera del alcance** de esta versión:
 
 ---
 
-## 4. Historias de Usuario (Quién es, Qué quiere, Para qué y Criterios)
+## 4. Backlog del Producto e Historias de Usuario
+
+### 4.1 Product Backlog Priorizado
+
+El siguiente **Product Backlog** consolida y prioriza las 16 historias de usuario del aplicativo web por épica, prioridad de negocio, estimación relativa en *Story Points* (`SP`) y trazabilidad hacia los requisitos funcionales:
+
+| ID | Épica / Módulo | Historia de Usuario | Actor Principal | Prioridad | SP | Requisitos |
+|---|---|---|---|---|---|---|
+| **HU-01** | Acceso y Seguridad | Inicio de sesión y control de acceso por rol | Todos (`USR-01..04`) | Alta | 5 | `RF-01`, `RF-02` |
+| **HU-02** | Empleados y Organización | Administrar departamentos y asignar supervisores | Admin RR.HH. (`USR-03`) | Alta | 3 | `RF-03` |
+| **HU-03** | Empleados y Organización | Gestionar maestro de empleados sin pérdida de historial | Admin RR.HH. (`USR-03`) | Alta | 5 | `RF-04` |
+| **HU-04** | Turnos y Festivos | Configurar plantillas de turnos y calendario de días festivos | Admin RR.HH. (`USR-03`) | Alta | 5 | `RF-05`, `RF-07` |
+| **HU-05** | Turnos y Festivos | Asignar turnos a empleados conservando vigencias históricas | Admin RR.HH. (`USR-03`) | Alta | 5 | `RF-06` |
+| **HU-06** | Marcaciones | Registrar entrada y salida con fecha y hora exacta del servidor | Empleado (`USR-01`) | Crítica | 8 | `RF-08`, `RF-09` |
+| **HU-07** | Marcaciones | Evaluar automáticamente retardos (sin tolerancia) y duración de jornada | Supervisor / RR.HH. | Crítica | 5 | `RF-10` |
+| **HU-08** | Marcaciones | Detección automática diaria de ausencias respetando días festivos | Admin RR.HH. (`USR-03`) | Alta | 5 | `RF-07`, `RF-11` |
+| **HU-09** | Marcaciones | Consultar historial personal de asistencia con fecha y hora exacta | Empleado (`USR-01`) | Media | 3 | `RF-12` |
+| **HU-10** | Marcaciones | Monitorear el tablero diario de asistencia del equipo | Supervisor / RR.HH. | Alta | 5 | `RF-12`, `RF-02` |
+| **HU-11** | Marcaciones | Registrar ajustes auditados de marcaciones | Admin RR.HH. (`USR-03`) | Alta | 5 | `RF-13` |
+| **HU-12** | Novedades | Administrar catálogo de tipos de novedad | Admin RR.HH. (`USR-03`) | Media | 3 | `RF-14` |
+| **HU-13** | Novedades | Radicar y cancelar solicitudes de novedades | Empleado (`USR-01`) | Alta | 5 | `RF-15`, `RF-16` |
+| **HU-14** | Novedades | Aprobar o rechazar novedades con sincronización automática | Supervisor / RR.HH. | Crítica | 8 | `RF-16`, `RF-17` |
+| **HU-15** | Reportes | Consultar reportes operativos con KPIs y exportar a CSV/PDF | Supervisor / RR.HH. | Alta | 8 | `RF-18`, `RF-19`, `RF-20` |
+| **HU-16** | Reportes e IA | Generar reportes y resúmenes ejecutivos asistidos por IA | Supervisor / RR.HH. | Alta | 8 | `RF-21`, `RF-22` |
+
+### 4.2 Detalle de Historias de Usuario (HU-01 a HU-16)
 
 Cada historia de usuario se presenta en formato de ficha estructurada indicando explícitamente **quién es el actor**, **qué quiere hacer**, **para qué lo quiere (valor de negocio)** y **bajo qué criterios verificables de aceptación** se considera completada.
 
@@ -530,12 +541,14 @@ Los siguientes prototipos visuales ilustran las pantallas principales del aplica
 
 ---
 
-## 8. Aspectos por Validar antes de la Implementación
+## 8. Decisiones Operativas y Técnicas Confirmadas
 
-Antes de iniciar la construcción de la base de datos física y el desarrollo del aplicativo, conviene definir los siguientes puntos operativos y técnicos:
+Se dejan formalmente definidas las siguientes decisiones operativas y técnicas como línea base para la fase de implementación:
 
-1. **Jornadas sin marcación de salida:** Si un empleado registra entrada pero olvida marcar salida al finalizar el día, ¿debe quedar en estado `INCOMPLETO` para ajuste manual de RR.HH. o cerrarse automáticamente?
-2. **Horas extra:** ¿Se calcularán horas extra en el MVP o basta con registrar la fecha/hora exacta de entrada y salida y la duración total de la jornada?
-3. **Turnos nocturnos que cruzan medianoche:** ¿La organización maneja turnos tipo `22:00–06:00`? De existir, deberá definirse la hora exacta de corte para el proceso de cierre diario de ausencias.
-4. **Servicio de IA y privacidad de datos:** ¿Qué proveedor/modelo de IA se integrará en el módulo de reportes y si puede procesar datos nominales o únicamente métricas agregadas/seudonimizadas?
-5. **Almacenamiento de soportes de novedades:** ¿Cómo se almacenarán los archivos adjuntos de incapacidades o permisos (almacenamiento local, en la nube o enlace externo) y con qué límite de tamaño?
+| # | Aspecto | Decisión confirmada |
+|---|---|---|
+| **1** | **Jornadas sin marcación de salida** | Si un empleado registra `ENTRADA` y no registra `SALIDA` al finalizar el día, la jornada queda en estado `INCOMPLETO` para regularización mediante ajuste auditado por `ADMIN_RRHH` (`RF-13`). |
+| **2** | **Horas extra** | No se calculan horas extra en el MVP; el sistema registra y reporta la fecha y hora exacta de entrada y salida junto con la duración total de la jornada (`minutos_trabajados`). |
+| **3** | **Turnos y hora de corte diario** | En el MVP se manejan únicamente turnos diurnos dentro del mismo día calendario, ejecutando el cierre automático diario de ausencias a las `23:59` (excluyendo `dias_festivos`). |
+| **4** | **Servicio de IA y privacidad** | El asistente de reportes operará con un **modelo local (ej. Ollama) sin salida a internet**, garantizando privacidad total de los datos laborales y manteniendo ejecución de solo lectura con degradación elegante (`RNF-04`, `RNF-06`). |
+| **5** | **Almacenamiento de soportes** | Los soportes adjuntos de novedades (incapacidades, permisos) se almacenarán en el servidor local aceptando formatos `PDF`, `JPG` y `PNG` con un tamaño máximo de `5 MB` por archivo. |
