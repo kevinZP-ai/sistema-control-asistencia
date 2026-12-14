@@ -1,0 +1,20 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_TEST_URL:jdbc:postgresql://localhost:5432/control_asistencia_test}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    clean-disabled: false
+
+app:
+  security:
+    jwt-secret: dGVzdC1zZWNyZXQta2V5LXNpc3RlbWEtY29udHJvbC1hc2lzdGVuY2lhLXNwcmludC0yLTIwMjY=
+    jwt-expiration-minutes: 60
+    max-failed-attempts: 5
+    lock-duration-minutes: 15
