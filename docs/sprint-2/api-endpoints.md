@@ -146,7 +146,7 @@ Todas las cuentas de desarrollo usan la contraseña **`Admin123*`** (hash BCrypt
 | `POST` | `/api/v1/turnos` | `ADMIN_RRHH` | Crea turno diurno (`horaSalida > horaEntrada`, al menos un día `1..7`, sin tolerancia). |
 | `PUT` | `/api/v1/turnos/{id}` | `ADMIN_RRHH` | Actualiza horario y días laborables del turno. |
 | `PATCH` | `/api/v1/turnos/{id}/inactivar` | `ADMIN_RRHH` | Inactiva el turno preservando asignaciones históricas. |
-| `GET` | `/api/v1/empleados/{empleadoId}/turnos` | Autenticado (acotado por rol) | Historial de asignaciones de turno ordenado descendentemente por `fechaInicio`. `EMPLEADO` solo consulta el propio; `SUPERVISOR` solo su equipo. |
+| `GET` | `/api/v1/empleados/{empleadoId}/turnos` | Autenticado (acotado por rol) | Historial de asignaciones de turno ordenado descendentemente por `fechaInicio`. `EMPLEADO` solo consulta el propio; `SUPERVISOR` consulta el propio y el de su equipo. |
 | `POST` | `/api/v1/empleados/{empleadoId}/turnos` | `ADMIN_RRHH` | Asigna turno al empleado cerrando automáticamente la vigencia abierta en `fechaInicio - 1 día` y rechazando cualquier solapamiento (`409`). |
 
 **Ejemplo `POST /api/v1/turnos`:**
@@ -204,7 +204,7 @@ Todas las cuentas de desarrollo usan la contraseña **`Admin123*`** (hash BCrypt
 
 ## 5. Formato Estándar de Errores (`ApiError`)
 
-Todas las respuestas de error (`400`, `401`, `403`, `404`, `409`, `423`, `500`) devuelven JSON uniforme:
+Todas las respuestas de error (`400`, `401`, `403`, `404`, `405`, `409`, `415`, `423`, `500`) devuelven JSON uniforme:
 
 ```json
 {
@@ -225,5 +225,7 @@ Todas las respuestas de error (`400`, `401`, `403`, `404`, `409`, `423`, `500`) 
 | `401 Unauthorized` | Credenciales incorrectas, cuenta inactiva, token ausente o JWT expirado/inválido. |
 | `403 Forbidden` | Usuario autenticado sin permiso de rol o fuera del alcance de supervisión. |
 | `404 Not Found` | Recurso o ruta inexistente. |
-| `409 Conflict` | Duplicado único (código, documento, correo, fecha festiva), departamento con empleados activos, o solapamiento de vigencias de turno. |
+| `405 Method Not Allowed` | Método HTTP no soportado para la ruta solicitada. |
+| `409 Conflict` | Duplicado único (código, documento, correo, fecha festiva), departamento con empleados activos, inactivación de supervisor activo o solapamiento de vigencias de turno. |
+| `415 Unsupported Media Type` | Encabezado `Content-Type` no soportado (la API espera `application/json`). |
 | `423 Locked` | Cuenta bloqueada temporalmente (15 minutos) tras 5 intentos fallidos consecutivos de login. |
