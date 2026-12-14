@@ -34,10 +34,11 @@ En Swagger UI, haz clic en **Authorize**, inicia sesión primero con `POST /api/
 
 Las migraciones Flyway en `backend/src/main/resources/db/migration/` construyen y siembran la base de datos física completa:
 
-| Migración | Contenido |
+| Migración / Script | Contenido |
 |---|---|
-| `V1__init_schema.sql` | 13 entidades en 3FN (`usuarios`, `departamentos`, `empleados`, `turnos`, `turno_dias`, `empleado_turnos`, `dias_festivos`, `tipos_novedad`, `novedades`, `asistencia_diaria`, `marcaciones`, `reportes_generados`, `auditoria_eventos`), extensión `btree_gist`, restricción anti-solapamiento `ex_empleado_turnos_no_solapamiento` y 7 índices de rendimiento. |
-| `V2__seed_data.sql` | 4 usuarios semilla (BCrypt), 3 departamentos, 3 empleados, 2 turnos diurnos sin tolerancia con `turno_dias`, asignaciones iniciales en `empleado_turnos`, 6 días festivos 2026 y 6 tipos de novedad. |
+| `backend/src/main/resources/db/migration/V1__init_schema.sql` | 13 entidades en 3FN (`usuarios`, `departamentos`, `empleados`, `turnos`, `turno_dias`, `empleado_turnos`, `dias_festivos`, `tipos_novedad`, `novedades`, `asistencia_diaria`, `marcaciones`, `reportes_generados`, `auditoria_eventos`), extensión `btree_gist`, restricción anti-solapamiento `ex_empleado_turnos_no_solapamiento` y 7 índices de rendimiento. |
+| `backend/src/main/resources/db/migration/V2__seed_data.sql` | 4 usuarios semilla (BCrypt), 3 departamentos, 3 empleados, 2 turnos diurnos sin tolerancia con `turno_dias`, asignaciones iniciales en `empleado_turnos`, 6 días festivos 2026 y 6 tipos de novedad. |
+| `docs/sprint-2/control_asistencia.sql` | Script SQL consolidado (`V1 + V2` en transacción única) listo para ejecutar directamente desde pgAdmin, DBeaver o `psql`. |
 
 ### Reglas de dominio garantizadas por esquema y API
 - **Cero tiempo de tolerancia:** La tabla `turnos` y sus DTOs **no** incluyen `tolerancia_minutos`. Solo turnos diurnos (`hora_salida > hora_entrada`).
