@@ -2,6 +2,7 @@ package com.asistencia.auth;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,7 @@ class AuthIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
+    @AfterEach
     void resetLockoutState() {
         jdbcTemplate.update(
                 "UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL, activo = TRUE " +
@@ -91,6 +93,43 @@ class AuthIntegrationTest {
                         .content("{\"email\":\"empleado@empresa.com\",\"password\":\"Admin123*\"}"))
                 .andExpect(status().isLocked())
                 .andExpect(jsonPath("$.status").value(423));
+    }
+
+    @Test
+    void deberiaReiniciarIntentosAlExpirarBloqueoYNoRebloquearConUnSoloFallo() throws Exception {
+        jdbcTemplate.update(
+                "UPDATE usuarios SET intentos_fallidos = 5, bloqueado_hasta = NOW() - INTERVAL '1 minute' " +
+                "WHERE email = 'empleado@empresa.com'"
+        );
+
+        // Un fallo tras expirar el bloqueo debe contar como intento 1 y devolver 401 (no re-bloquear)
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"empleado@empresa.com\",\"password\":\"ClaveMala!\"}"))
+                .andExpect(status().isUnauthorized());
+
+        Integer intentos = jdbcTemplate.queryForObject(
+                "SELECT intentos_fallidos FROM usuarios WHERE email = 'empleado@empresa.com'", Integer.class);
+        Object bloqueadoHasta = jdbcTemplate.queryForObject(
+                "SELECT bloqueado_hasta FROM usuarios WHERE email = 'empleado@empresa.com'", Object.class);
+        assertThat(intentos).isEqualTo(1);
+        assertThat(bloqueadoHasta).isNull();
+
+        // El siguiente intento con contraseña válida debe autenticarse sin problema
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"empleado@empresa.com\",\"password\":\"Admin123*\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void deberiaRechazarJwtPreviamenteEmitidoTrasDesactivarCuenta() throws Exception {
+        String tokenEmp = obtenerToken("empleado@empresa.com", "Admin123*");
+        jdbcTemplate.update("UPDATE usuarios SET activo = FALSE WHERE email = 'empleado@empresa.com'");
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + tokenEmp))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

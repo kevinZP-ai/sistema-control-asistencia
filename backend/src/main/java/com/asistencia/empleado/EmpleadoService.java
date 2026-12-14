@@ -79,6 +79,10 @@ public class EmpleadoService {
 
     @Transactional
     public EmpleadoResponse crear(EmpleadoCreateRequest request, AuthenticatedUser actor) {
+        if (request.rol() == RolUsuario.ADMIN_SISTEMA) {
+            throw new AccessDeniedException("No tienes permisos para crear cuentas con rol ADMIN_SISTEMA.");
+        }
+
         String codigo = request.codigoEmpleado().trim().toUpperCase();
         String documento = request.documentoIdentidad().trim();
         String email = request.email().trim().toLowerCase();
@@ -167,6 +171,13 @@ public class EmpleadoService {
         Empleado emp = buscarEntidad(id);
         if (request.fechaRetiro().isBefore(emp.getFechaIngreso())) {
             throw new BadRequestException("La fecha de retiro no puede ser anterior a la fecha de ingreso.");
+        }
+        List<Departamento> departamentosSupervisados = departamentoRepository.findBySupervisorIdAndActivoTrue(emp.getId());
+        if (!departamentosSupervisados.isEmpty()) {
+            throw new BusinessConflictException(
+                    "No se puede inactivar al empleado porque es supervisor activo de " + departamentosSupervisados.size()
+                            + " departamento(s). Reasigna el supervisor primero."
+            );
         }
 
         EstadoEmpleado estadoAnterior = emp.getEstado();

@@ -61,11 +61,12 @@ public class AuditoriaService {
         var attrs = RequestContextHolder.getRequestAttributes();
         if (attrs instanceof ServletRequestAttributes servletAttrs) {
             HttpServletRequest req = servletAttrs.getRequest();
-            String forwarded = req.getHeader("X-Forwarded-For");
-            if (forwarded != null && !forwarded.isBlank()) {
-                return forwarded.split(",")[0].trim();
+            String ip = req.getRemoteAddr();
+            if (ip == null || ip.isBlank()) {
+                return null;
             }
-            return req.getRemoteAddr();
+            String limpia = ip.trim();
+            return limpia.length() > 64 ? limpia.substring(0, 64) : limpia;
         }
         return null;
     }

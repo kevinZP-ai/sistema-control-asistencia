@@ -58,5 +58,13 @@ class DiaFestivoIntegrationTest {
                         .header("Authorization", "Bearer " + tokenRrhh))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activo").value(false));
+
+        // I4: Año fuera de rango -> 400 Bad Request, método HTTP no soportado -> 405 Method Not Allowed
+        mockMvc.perform(get("/api/v1/dias-festivos?anio=999999999")
+                        .header("Authorization", "Bearer " + tokenRrhh))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(delete("/api/v1/dias-festivos/" + id)
+                        .header("Authorization", "Bearer " + tokenRrhh))
+                .andExpect(status().isMethodNotAllowed());
     }
 }

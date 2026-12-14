@@ -2,6 +2,7 @@ package com.asistencia.festivo;
 
 import com.asistencia.auditoria.AuditoriaService;
 import com.asistencia.auth.AuthenticatedUser;
+import com.asistencia.common.exception.BadRequestException;
 import com.asistencia.common.exception.BusinessConflictException;
 import com.asistencia.common.exception.ResourceNotFoundException;
 import com.asistencia.festivo.dto.DiaFestivoRequest;
@@ -28,6 +29,9 @@ public class DiaFestivoService {
     public List<DiaFestivoResponse> listar(Integer anio, boolean soloActivos) {
         List<DiaFestivo> lista;
         if (anio != null) {
+            if (anio < 1900 || anio > 2200) {
+                throw new BadRequestException("El parámetro 'anio' debe estar comprendido entre 1900 y 2200.");
+            }
             LocalDate inicio = LocalDate.of(anio, 1, 1);
             LocalDate fin = LocalDate.of(anio, 12, 31);
             lista = soloActivos
@@ -82,10 +86,11 @@ public class DiaFestivoService {
     @Transactional
     public DiaFestivoResponse inactivar(Long id, AuthenticatedUser actor) {
         DiaFestivo df = buscar(id);
+        boolean activoAnterior = df.isActivo();
         df.setActivo(false);
         DiaFestivo guardado = repository.save(df);
         auditoriaService.registrar(actor.usuarioId(), "DIAS_FESTIVOS", guardado.getId(), "INACTIVAR",
-                Map.of("activo", true), Map.of("activo", false));
+                Map.of("activo", activoAnterior), Map.of("activo", false));
         return DiaFestivoResponse.from(guardado);
     }
 

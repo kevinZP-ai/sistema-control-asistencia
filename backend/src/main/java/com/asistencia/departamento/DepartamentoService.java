@@ -132,10 +132,11 @@ public class DepartamentoService {
                     "No se puede inactivar el departamento porque tiene " + activos + " empleado(s) activo(s) vinculados."
             );
         }
+        boolean activoAnterior = dep.isActivo();
         dep.setActivo(false);
         Departamento guardado = departamentoRepository.save(dep);
         auditoriaService.registrar(actor.usuarioId(), "DEPARTAMENTOS", guardado.getId(), "INACTIVAR",
-                Map.of("activo", true), Map.of("activo", false));
+                Map.of("activo", activoAnterior), Map.of("activo", false));
         return DepartamentoResponse.from(guardado);
     }
 

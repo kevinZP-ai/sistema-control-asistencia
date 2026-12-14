@@ -51,6 +51,10 @@ public class AuthService {
                     "Cuenta bloqueada temporalmente por múltiples intentos fallidos. Intenta nuevamente más tarde."
             );
         }
+        if (usuario.getBloqueadoHasta() != null) {
+            usuario.setIntentosFallidos(0);
+            usuario.setBloqueadoHasta(null);
+        }
 
         if (!passwordEncoder.matches(request.password(), usuario.getPasswordHash())) {
             int nuevosIntentos = usuario.getIntentosFallidos() + 1;

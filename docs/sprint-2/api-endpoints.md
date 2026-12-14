@@ -123,9 +123,9 @@ Todas las cuentas de desarrollo usan la contraseña **`Admin123*`** (hash BCrypt
 |---|---|---|---|
 | `GET` | `/api/v1/empleados` | `ADMIN_RRHH`, `ADMIN_SISTEMA`, `SUPERVISOR` | Búsqueda paginada por `q`, `departamentoId`, `estado`, `page`, `size`, `sort`. `SUPERVISOR` queda acotado a sus departamentos. |
 | `GET` | `/api/v1/empleados/{id}` | `ADMIN_RRHH`, `ADMIN_SISTEMA`, `SUPERVISOR` | Consulta detalle del empleado (`403` fuera del alcance del supervisor). |
-| `POST` | `/api/v1/empleados` | `ADMIN_RRHH` | Crea el empleado y su cuenta `usuarios` asociada (hash BCrypt). Valida unicidad de `codigoEmpleado`, `documentoIdentidad` y `email` (`409`). |
+| `POST` | `/api/v1/empleados` | `ADMIN_RRHH` | Crea el empleado y su cuenta `usuarios` asociada (hash BCrypt). Valida unicidad de `codigoEmpleado`, `documentoIdentidad` y `email` (`409`). Rechaza con `403` la creación de cuentas `ADMIN_SISTEMA`. |
 | `PUT` | `/api/v1/empleados/{id}` | `ADMIN_RRHH` | Actualiza datos laborales y departamento del empleado. |
-| `PATCH` | `/api/v1/empleados/{id}/inactivar` | `ADMIN_RRHH` | Borrado lógico: registra `fechaRetiro`, cambia `estado` a `INACTIVO`, bloquea la cuenta de usuario asociada y registra auditoría. |
+| `PATCH` | `/api/v1/empleados/{id}/inactivar` | `ADMIN_RRHH` | Borrado lógico: registra `fechaRetiro`, cambia `estado` a `INACTIVO`, bloquea la cuenta de usuario asociada y registra auditoría (`409` si el empleado supervisa un departamento activo). |
 
 **Ejemplo `PATCH /api/v1/empleados/{id}/inactivar`:**
 ```json
@@ -158,11 +158,12 @@ Todas las cuentas de desarrollo usan la contraseña **`Admin123*`** (hash BCrypt
 }
 ```
 
-**Ejemplo `POST /api/v1/empleados/{empleadoId}/turnos`:**
+**Ejemplo `POST /api/v1/empleados/{empleadoId}/turnos`** (`fechaFin` es opcional; si se omite queda vigente indefinidamente):
 ```json
 {
   "turnoId": 2,
-  "fechaInicio": "2026-04-01"
+  "fechaInicio": "2026-04-01",
+  "fechaFin": null
 }
 ```
 

@@ -102,10 +102,11 @@ public class TipoNovedadService {
     @Transactional
     public TipoNovedadResponse inactivar(Long id, AuthenticatedUser actor) {
         TipoNovedad tn = buscar(id);
+        boolean activoAnterior = tn.isActivo();
         tn.setActivo(false);
         TipoNovedad guardado = repository.save(tn);
         auditoriaService.registrar(actor.usuarioId(), "TIPOS_NOVEDAD", guardado.getId(), "INACTIVAR",
-                Map.of("activo", true), Map.of("activo", false));
+                Map.of("activo", activoAnterior), Map.of("activo", false));
         return TipoNovedadResponse.from(guardado);
     }
 

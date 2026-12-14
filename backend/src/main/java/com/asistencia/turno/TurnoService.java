@@ -124,10 +124,11 @@ public class TurnoService {
     @Transactional
     public TurnoResponse inactivar(Long id, AuthenticatedUser actor) {
         Turno turno = buscarTurno(id);
+        boolean activoAnterior = turno.isActivo();
         turno.setActivo(false);
         Turno guardado = turnoRepository.save(turno);
         auditoriaService.registrar(actor.usuarioId(), "TURNOS", guardado.getId(), "INACTIVAR",
-                Map.of("activo", true), Map.of("activo", false));
+                Map.of("activo", activoAnterior), Map.of("activo", false));
         return TurnoResponse.from(guardado);
     }
 
@@ -136,13 +137,14 @@ public class TurnoService {
         Empleado empleado = empleadoRepository.findById(empleadoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado con ID: " + empleadoId));
 
+        boolean esPropio = empleado.getUsuario() != null
+                && empleado.getUsuario().getId().equals(currentUser.usuarioId());
+
         if (currentUser.rol() == RolUsuario.EMPLEADO) {
-            boolean esPropio = empleado.getUsuario() != null
-                    && empleado.getUsuario().getId().equals(currentUser.usuarioId());
             if (!esPropio) {
                 throw new AccessDeniedException("Solo puedes consultar tu propio historial de turnos.");
             }
-        } else if (currentUser.rol() == RolUsuario.SUPERVISOR) {
+        } else if (currentUser.rol() == RolUsuario.SUPERVISOR && !esPropio) {
             List<Long> depIds = departamentoRepository.findBySupervisorUsuarioId(currentUser.usuarioId())
                     .stream().map(Departamento::getId).toList();
             if (!depIds.contains(empleado.getDepartamento().getId())) {

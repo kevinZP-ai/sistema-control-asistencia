@@ -111,5 +111,51 @@ class EmpleadoIntegrationTest {
         mockMvc.perform(get("/api/v1/empleados")
                         .header("Authorization", "Bearer " + tokenEmp))
                 .andExpect(status().isForbidden());
+
+        // Supervisor no puede consultar empleado de un departamento que no supervisa (EMP-001 en RRHH) -> 403
+        Long empRrhhId = jdbcTemplate.queryForObject("SELECT id FROM empleados WHERE codigo_empleado = 'EMP-001'", Long.class);
+        mockMvc.perform(get("/api/v1/empleados/" + empRrhhId)
+                        .header("Authorization", "Bearer " + tokenSup))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deberiaImpedirEscaladaAAdminSistemaInactivarSupervisorActivoYValidarParametros() throws Exception {
+        String tokenRrhh = AuthTestHelper.loginAndGetToken(mockMvc, objectMapper, "rrhh@empresa.com", "Admin123*");
+        Long tecId = jdbcTemplate.queryForObject("SELECT id FROM departamentos WHERE codigo = 'TEC'", Long.class);
+        Long supervisorEmpId = jdbcTemplate.queryForObject("SELECT id FROM empleados WHERE codigo_empleado = 'EMP-002'", Long.class);
+
+        // C1: ADMIN_RRHH no puede crear una cuenta ADMIN_SISTEMA -> 403 Forbidden
+        String payloadAdminTi = """
+                {
+                  "departamentoId": %d,
+                  "codigoEmpleado": "EMP-999",
+                  "documentoIdentidad": "1122334455",
+                  "nombres": "Intento",
+                  "apellidos": "Escalada",
+                  "cargo": "Admin",
+                  "fechaIngreso": "2026-01-10",
+                  "email": "escalada@empresa.com",
+                  "password": "Password123*",
+                  "rol": "ADMIN_SISTEMA"
+                }
+                """.formatted(tecId);
+        mockMvc.perform(post("/api/v1/empleados")
+                        .header("Authorization", "Bearer " + tokenRrhh)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadAdminTi))
+                .andExpect(status().isForbidden());
+
+        // I3: No se puede inactivar a un empleado que actualmente supervisa un departamento activo -> 409 Conflict
+        mockMvc.perform(patch("/api/v1/empleados/" + supervisorEmpId + "/inactivar")
+                        .header("Authorization", "Bearer " + tokenRrhh)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fechaRetiro\":\"2026-06-30\"}"))
+                .andExpect(status().isConflict());
+
+        // I4: Parámetro enum inválido -> 400 Bad Request (no 500)
+        mockMvc.perform(get("/api/v1/empleados?estado=INEXISTENTE")
+                        .header("Authorization", "Bearer " + tokenRrhh))
+                .andExpect(status().isBadRequest());
     }
 }

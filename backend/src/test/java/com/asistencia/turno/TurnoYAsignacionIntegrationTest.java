@@ -94,4 +94,33 @@ class TurnoYAsignacionIntegrationTest {
                         .content("{\"turnoId\":" + turnoOpsId + ",\"fechaInicio\":\"2026-02-15\"}"))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void deberiaAplicarRbacEnHistorialDeTurnosYPermitirAlSupervisorVerSuPropioHistorial() throws Exception {
+        String tokenEmp = AuthTestHelper.loginAndGetToken(mockMvc, objectMapper, "empleado@empresa.com", "Admin123*");
+        String tokenSup = AuthTestHelper.loginAndGetToken(mockMvc, objectMapper, "supervisor@empresa.com", "Admin123*");
+        Long emp1Id = jdbcTemplate.queryForObject("SELECT id FROM empleados WHERE codigo_empleado = 'EMP-001'", Long.class);
+        Long emp2Id = jdbcTemplate.queryForObject("SELECT id FROM empleados WHERE codigo_empleado = 'EMP-002'", Long.class);
+        Long emp3Id = jdbcTemplate.queryForObject("SELECT id FROM empleados WHERE codigo_empleado = 'EMP-003'", Long.class);
+        Long rrhhDepId = jdbcTemplate.queryForObject("SELECT id FROM departamentos WHERE codigo = 'RRHH'", Long.class);
+
+        // Empleado puede ver su propio historial, pero NO el de otro empleado (403)
+        mockMvc.perform(get("/api/v1/empleados/" + emp3Id + "/turnos")
+                        .header("Authorization", "Bearer " + tokenEmp))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/empleados/" + emp1Id + "/turnos")
+                        .header("Authorization", "Bearer " + tokenEmp))
+                .andExpect(status().isForbidden());
+
+        // Supervisor no puede ver historial de EMP-001 (RRHH) -> 403
+        mockMvc.perform(get("/api/v1/empleados/" + emp1Id + "/turnos")
+                        .header("Authorization", "Bearer " + tokenSup))
+                .andExpect(status().isForbidden());
+
+        // I5: Aunque el supervisor pertenezca a otro departamento (RRHH) mientras supervisa TEC, debe poder ver SU propio historial
+        jdbcTemplate.update("UPDATE empleados SET departamento_id = ? WHERE id = ?", rrhhDepId, emp2Id);
+        mockMvc.perform(get("/api/v1/empleados/" + emp2Id + "/turnos")
+                        .header("Authorization", "Bearer " + tokenSup))
+                .andExpect(status().isOk());
+    }
 }

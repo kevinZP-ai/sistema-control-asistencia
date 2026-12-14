@@ -28,7 +28,7 @@ server:
 app:
   timezone: ${APP_TIMEZONE:America/Bogota}
   security:
-    jwt-secret: ${JWT_SECRET:Y2xhdmUtc2VjcmV0YS1kZS1kZXNhcnJvbGxvLXNpc3RlbWEtY29udHJvbC1hc2lzdGVuY2lhLTIwMjY=}
+    jwt-secret: ${JWT_SECRET}
     jwt-expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
     max-failed-attempts: 5
     lock-duration-minutes: 15

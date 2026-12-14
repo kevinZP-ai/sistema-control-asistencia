@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Configuration;
                 contact = @Contact(name = "Equipo Sistema de Control de Asistencia")
         ),
         servers = {
-                @Server(url = "http://localhost:8080", description = "Servidor local de desarrollo")
+                @Server(url = "/", description = "Servidor actual")
         }
 )
 @SecurityScheme(
