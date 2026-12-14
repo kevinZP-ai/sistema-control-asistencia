@@ -13,7 +13,8 @@ desktop.ini
 .env
 .env.local
 
-# Compilados y logs
+# Compilados, logs y empaquetados locales
 target/
 build/
 *.log
+*.zip
