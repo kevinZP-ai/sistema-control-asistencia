@@ -8,7 +8,8 @@ import { MiHistorialPage, MiMarcacionPage } from './pages/MiMarcacionPage';
 import { PanelDiarioPage } from './pages/PanelDiarioPage';
 import { OrganizacionPage } from './pages/OrganizacionPage';
 import { NovedadesPage } from './pages/NovedadesPage';
-import { AppShell } from './components/AppShell';
+import { ReportesIaPage } from './pages/ReportesIaPage';
+import { AuditoriaPage } from './pages/AuditoriaPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,16 +26,6 @@ function RootRedirect() {
     return <Navigate to="/login" replace />;
   }
   return <Navigate to={defaultRouteForRole(usuario.rol)} replace />;
-}
-
-function PlaceholderView({ title }: { title: string }) {
-  return (
-    <AppShell title={title}>
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Módulo listo para integración en la siguiente tarea.
-      </div>
-    </AppShell>
-  );
 }
 
 export function App() {
@@ -98,7 +89,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['ADMIN_RRHH', 'ADMIN_SISTEMA', 'SUPERVISOR']}>
-                      <PlaceholderView title="Reportes de Asistencia" />
+                      <ReportesIaPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
@@ -108,7 +99,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['ADMIN_SISTEMA']}>
-                      <PlaceholderView title="Auditoría del Sistema" />
+                      <AuditoriaPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
