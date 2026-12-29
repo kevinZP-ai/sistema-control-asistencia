@@ -40,7 +40,7 @@ Edita `.env.docker` y reemplaza al menos `POSTGRES_PASSWORD` y `JWT_SECRET` (cla
 
 ### Paso 2: Construir y levantar la pila base (`postgres` + `backend` + `frontend`)
 ```bash
-docker compose --env-file .env.docker up --build -d
+docker compose --env-file .env.docker up --build -d --wait
 ```
 
 ### Paso 3 (Opcional): Activar el motor LLM local Ollama (`llama3.2`)

@@ -9,7 +9,7 @@
 
 | Capa de prueba | Herramienta | Entorno real | Casos ejecutados | Resultado |
 |---|---|---|---|---|
-| **Integración Backend + BD** | JUnit 5 + MockMvc + Spring Boot Test | PostgreSQL 18.6 real (`control_asistencia_test`, Flyway `V1`–`V3`) | **30** pruebas en 11 suites | **30/30 VERDE (100%)** |
+| **Integración Backend + BD** | JUnit 5 + MockMvc + Spring Boot Test | PostgreSQL 18.6 real (`control_asistencia_test`, Flyway `V1`–`V3`) | **30** pruebas en 13 suites | **30/30 VERDE (100%)** |
 | **Integración Frontend SPA** | Vitest 3.2 + React Testing Library + jsdom | Componentes, guardias RBAC, `AuthContext` + `apiRequest` | **12** pruebas en 9 suites | **12/12 VERDE (100%)** |
 | **Funcionales E2E y Usabilidad** | Playwright 1.66 + Chromium real | Pila completa Docker (`Nginx -> Spring Boot -> PostgreSQL 18`) | **7** flujos multi-rol | **7/7 VERDE (100%)** |
 | **Compilación y Empaquetado** | `tsc -b && vite build` · Docker multi-stage | Imágenes `proyecto-pinto-backend` y `proyecto-pinto-frontend` | 2 imágenes + `docker compose config` | **0 errores · 3/3 servicios `healthy`** |

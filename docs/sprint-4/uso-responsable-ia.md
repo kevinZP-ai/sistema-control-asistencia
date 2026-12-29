@@ -10,7 +10,7 @@
 De acuerdo con la especificación del proyecto, la Inteligencia Artificial se integra de manera acotada, auditable y con propósito claro en **dos ámbitos exclusivos**:
 
 1. **Diseño de Base de Datos (Fase de Análisis y Modelado — Sprints 1 y 2):**
-   - Apoyo en el diseño del modelo Entidad-Relación y su normalización en **Tercera Forma Normal (3FN)** con 13 tablas relacionales (`usuarios`, `departamentos`, `empleados`, `turnos`, `empleado_turnos`, `dias_festivos`, `tipos_novedad`, `asistencia_diaria`, `marcaciones`, `novedades`, `reportes_generados`, `auditoria_eventos`, más el historial de Flyway).
+   - Apoyo en el diseño del modelo Entidad-Relación y su normalización en **Tercera Forma Normal (3FN)** con **13 tablas de dominio** (`usuarios`, `departamentos`, `empleados`, `turnos`, `turno_dias`, `empleado_turnos`, `dias_festivos`, `tipos_novedad`, `asistencia_diaria`, `marcaciones`, `novedades`, `reportes_generados` y `auditoria_eventos`, más la tabla técnica `flyway_schema_history` administrada por Flyway).
    - Diseño de restricciones declarativas fuertes a nivel de motor PostgreSQL 18: exclusión temporal de turnos solapados con extensión **`btree_gist`** (`EXCLUDE USING gist`), borrado lógico en entidades maestras, inmutabilidad *append-only* en `marcaciones` y validación de integridad referencial (`ddl-auto: validate`).
    - Revisión humana obligatoria: cada tabla, llave foránea, índice y migración ([V1__init_schema.sql](../../backend/src/main/resources/db/migration/V1__init_schema.sql), [V2__seed_data.sql](../../backend/src/main/resources/db/migration/V2__seed_data.sql) y [V3__seed_operational_demo.sql](../../backend/src/main/resources/db/migration/V3__seed_operational_demo.sql)) fue validada contra PostgreSQL 18 real y probada mediante 30 pruebas de integración.
 
@@ -61,5 +61,5 @@ flowchart LR
 
 ## 5. Supervisión Humana y Trazabilidad
 
-- **Auditoría completa:** cada solicitud al asistente queda persistida en la tabla `reportes_generados` con `solicitado_por`, `departamento_id`, `tipo_reporte`, `parametros_json`, `generado_con_ia = true`, `prompt_usuario`, `resumen_ia`, `modelo_ia` y `creado_en`, consultable en la pestaña *Historial de reportes*.
+- **Auditoría completa:** cada solicitud al asistente queda persistida en la tabla `reportes_generados` con `solicitado_por`, `departamento_id`, `tipo_reporte`, `parametros_filtro`, `generado_con_ia = true`, `prompt_usuario`, `resumen_ia`, `modelo_ia` y `creado_en`, consultable en la pestaña *Historial de reportes*.
 - **Human-in-the-Loop:** la IA únicamente redacta y sintetiza tendencias; **ninguna** acción crítica del sistema (aprobación/rechazo de novedades, ajustes auditados de marcación, inactivación de empleados o cierre disciplinario) es ejecutada automáticamente por la IA. Todas las decisiones administrativas requieren intervención humana autenticada y quedan registradas en `auditoria_eventos`.

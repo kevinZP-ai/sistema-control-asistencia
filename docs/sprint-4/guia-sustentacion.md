@@ -11,7 +11,7 @@
 ```mermaid
 flowchart TB
     subgraph Cliente["Capa de Presentación (SPA — React 19 + TypeScript + Tailwind CSS v4)"]
-        UI["6 Vistas Operativas + Auditoría JSONB\n(Login · Mi Marcación · Panel Diario · Organización · Novedades · Reportes IA · Auditoría)"]
+        UI["6 Vistas Operativas + Mi Historial + Auditoría JSONB\n(Login · Mi Marcación · Mi Historial · Panel Diario · Organización · Novedades · Reportes IA · Auditoría)"]
         TQ["TanStack Query + AuthContext (JWT + RBAC) + Reloj Oficial"]
         UI --> TQ
     end
@@ -105,10 +105,10 @@ Abrir `http://localhost:8085` en el navegador (y `http://localhost:8085/swagger-
    El frontend nunca envía la hora de marcación. `POST /api/v1/marcaciones` solo recibe `{ tipo, origen }` y calcula el timestamp en el servidor mediante un bean `Clock` configurado en `America/Bogota` (`TimeConfig.java`), evaluando puntualidad con **cero tolerancia** (`08:00:01` frente a `08:00:00` ya registra `RETARDO` ≥ 1 min).
 
 2. **¿Cómo evitan falsas ausencias en días festivos o fines de semana?**  
-   El proceso de cierre diario (`AsistenciaScheduler` a las `23:59` y `POST /api/v1/asistencia/cierre-diario`) y el cálculo de `jornadasEsperadas` en `ReporteService` consultan `dias_festivos` activos y el arreglo `dias_laborables` (`1..7`) del turno vigente del empleado. Si un día es festivo o no laborable, no se genera `AUSENTE`, aunque el empleado sí puede marcar si asiste de forma extraordinaria.
+   El proceso de cierre diario (`AsistenciaScheduler` a las `23:59` y `POST /api/v1/asistencia/cierre-diario`) y el cálculo de `jornadasEsperadas` en `ReporteService` consultan `dias_festivos` activos y la tabla normalizada `turno_dias` (`dia_semana` `1..7`, mapeada como `@ElementCollection diasLaborables` en JPA) del turno vigente del empleado. Si un día es festivo o no laborable, no se genera `AUSENTE`, aunque el empleado sí puede marcar si asiste de forma extraordinaria.
 
 3. **¿Por qué usan `btree_gist` en PostgreSQL 18?**  
-   Para impedir desde la propia base de datos que un empleado tenga dos turnos con vigencias solapadas en `empleado_turnos` (`EXCLUDE USING gist (empleado_id WITH =, daterange(fecha_inicio, COALESCE(fecha_fin, 'infinity'), '[]') WITH &&)`). Al asignar un turno nuevo, el servicio cierra el anterior el día previo de forma atómica preservando el historial.
+   Para impedir desde la propia base de datos que un empleado tenga dos turnos con vigencias solapadas en `empleado_turnos` (`EXCLUDE USING gist (empleado_id WITH =, daterange(fecha_inicio, fecha_fin, '[]') WITH &&)`, donde PostgreSQL interpreta `fecha_fin IS NULL` como límite superior abierto). Al asignar un turno nuevo, el servicio cierra el anterior el día previo de forma atómica preservando el historial.
 
 4. **¿Qué pasa si RR.HH. corrige una marcación errónea? ¿Se pierde evidencia?**  
    No. `marcaciones` es inmutable (*append-only*). `POST /api/v1/marcaciones/ajustes` inserta una nueva fila con `es_ajuste = true`, `motivo_ajuste` obligatorio (≥ 10 caracteres) y `registrado_por`, recalcula `asistencia_diaria` tomando el último registro por orden de bitácora (`ORDER BY id DESC`) y escribe el antes/después en `auditoria_eventos`.

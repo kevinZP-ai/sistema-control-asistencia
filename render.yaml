@@ -18,8 +18,10 @@ services:
     plan: free
     healthCheckPath: /actuator/health
     envVars:
+      - key: PORT
+        value: "8080"
       - key: DB_URL
-        sync: false # jdbc:postgresql://<host>:5432/control_asistencia
+        sync: false # jdbc:postgresql://<host>:5432/control_asistencia?sslmode=require
       - key: DB_USERNAME
         fromDatabase:
           name: asistia-db

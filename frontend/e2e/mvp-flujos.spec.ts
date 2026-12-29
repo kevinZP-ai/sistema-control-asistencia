@@ -73,11 +73,16 @@ test.describe.serial('MVP AsistIA — Pruebas Funcionales E2E y Usabilidad Multi
     await expect(page.getByText(/Hora oficial/i).first()).toBeVisible();
 
     const btnEntrada = page.getByRole('button', { name: /registrar entrada/i });
+    const btnSalida = page.getByRole('button', { name: /registrar salida/i });
     if (await btnEntrada.isVisible()) {
       await btnEntrada.click();
-      await expect(page.getByRole('button', { name: /registrar salida/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: /entrada registrada/i })).toBeVisible();
+      await expect(btnSalida).toBeEnabled();
     } else {
-      await expect(page.getByRole('button', { name: /registrar salida/i }).or(page.getByText(/jornada completada/i))).toBeVisible();
+      await expect(page.getByRole('button', { name: /entrada registrada/i })).toBeVisible();
+      await expect(
+        btnSalida.or(page.getByRole('button', { name: /salida registrada/i }))
+      ).toBeVisible();
     }
     await maybeShot(page, '03-mi-marcacion-desktop');
 
@@ -151,6 +156,7 @@ test.describe.serial('MVP AsistIA — Pruebas Funcionales E2E y Usabilidad Multi
     await page.getByRole('button', { name: /cerrar ventana/i }).click();
 
     await page.getByRole('tab', { name: /días festivos/i }).click();
+    await page.locator('#festivo-anio').selectOption('2026');
     await expect(page.getByRole('cell', { name: 'Navidad' })).toBeVisible();
 
     // Novedades: validación rechazo sin comentario + radicación con soporte PDF válido + aprobación
@@ -178,8 +184,12 @@ test.describe.serial('MVP AsistIA — Pruebas Funcionales E2E y Usabilidad Multi
     await expect(page.getByText(/Prueba E2E con soporte PDF real en contenedor Docker/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /ver archivo/i })).toBeVisible();
 
-    // Aprobar novedad recién radicada
+    // Aprobar novedad recién radicada y esperar respuesta del servidor
+    const aprobarPromise = page.waitForResponse(
+      (res) => res.url().includes('/aprobar') && res.status() === 200
+    );
     await page.getByRole('button', { name: /aprobar novedad/i }).click();
+    await aprobarPromise;
     await page.getByRole('tab', { name: /aprobadas/i }).click();
     await expect(page.locator('ul li button').filter({ hasText: 'Laura Mendoza' }).first()).toBeVisible();
 
@@ -241,6 +251,9 @@ test.describe.serial('MVP AsistIA — Pruebas Funcionales E2E y Usabilidad Multi
   });
 
   test('7. Usabilidad y Responsividad: escritorio (1440x900) y móvil (390x844) sin desbordamiento', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (e) => pageErrors.push(e.message));
+
     await loginAs(page, 'rrhh@empresa.com');
 
     // Desktop 1440x900
@@ -267,5 +280,7 @@ test.describe.serial('MVP AsistIA — Pruebas Funcionales E2E y Usabilidad Multi
       await page.waitForLoadState('networkidle');
       await assertNoHorizontalOverflow(page, `mobile ${route}`);
     }
+
+    expect(pageErrors).toEqual([]);
   });
 });
