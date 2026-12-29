@@ -494,7 +494,7 @@ export function ReportesIaPage() {
                   onChange={(e) => setDraftDeptId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800"
                 >
-                  <option value="">Todos los departamentos</option>
+                  <option value="">Todos</option>
                   {departamentos.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.nombre}
@@ -512,7 +512,7 @@ export function ReportesIaPage() {
                   onChange={(e) => setDraftEmpId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800"
                 >
-                  <option value="">Todos los empleados</option>
+                  <option value="">Todos</option>
                   {empleados.map((e) => (
                     <option key={e.id} value={e.id}>
                       {e.nombres} {e.apellidos} ({e.codigoEmpleado})
@@ -564,7 +564,11 @@ export function ReportesIaPage() {
             <KpiCard
               label="Tasa de Ausentismo"
               value={kpis ? `${kpis.tasaAusentismo.toFixed(1)}%` : '—'}
-              badgeText={kpis ? `${kpis.totalAusencias} casos` : undefined}
+              badgeText={
+                kpis
+                  ? `${kpis.totalAusencias} ${kpis.totalAusencias === 1 ? 'caso' : 'casos'}`
+                  : undefined
+              }
               tone="red"
             />
             <KpiCard

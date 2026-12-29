@@ -442,7 +442,7 @@ export function NovedadesPage() {
               }}
               placeholder="Buscar colaborador o motivo..."
               aria-label="Buscar novedad"
-              className="rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-800 focus:border-navy-600 focus:outline-none"
+              className="w-56 rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-800 focus:border-navy-600 focus:outline-none"
             />
           </div>
           <select
