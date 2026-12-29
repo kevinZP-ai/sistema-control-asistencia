@@ -15,6 +15,32 @@ public interface EmpleadoTurnoRepository extends JpaRepository<EmpleadoTurno, Lo
     Optional<EmpleadoTurno> findByEmpleadoIdAndFechaFinIsNull(Long empleadoId);
 
     @Query("""
+            SELECT et FROM EmpleadoTurno et
+            JOIN FETCH et.turno t
+            WHERE et.empleado.id = :empleadoId
+              AND et.fechaInicio <= :fecha
+              AND (et.fechaFin IS NULL OR et.fechaFin >= :fecha)
+            ORDER BY et.fechaInicio DESC
+            """)
+    List<EmpleadoTurno> findVigentesEnFecha(
+            @Param("empleadoId") Long empleadoId,
+            @Param("fecha") LocalDate fecha
+    );
+
+    @Query("""
+            SELECT et FROM EmpleadoTurno et
+            JOIN FETCH et.turno t
+            WHERE et.empleado.id IN :empleadoIds
+              AND et.fechaInicio <= :hasta
+              AND (et.fechaFin IS NULL OR et.fechaFin >= :desde)
+            """)
+    List<EmpleadoTurno> findVigentesEnRangoParaEmpleados(
+            @Param("empleadoIds") List<Long> empleadoIds,
+            @Param("desde") LocalDate desde,
+            @Param("hasta") LocalDate hasta
+    );
+
+    @Query("""
             SELECT COUNT(et) > 0
             FROM EmpleadoTurno et
             WHERE et.empleado.id = :empleadoId

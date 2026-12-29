@@ -39,7 +39,13 @@ class OpenApiIntegrationTest {
                 .andExpect(jsonPath("$.paths['/api/v1/empleados/{empleadoId}/turnos']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/dias-festivos']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/tipos-novedad']").exists())
-                .andExpect(jsonPath("$.paths['/api/v1/auditoria']").exists());
+                .andExpect(jsonPath("$.paths['/api/v1/auditoria']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/sistema/hora-oficial']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/marcaciones']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/asistencia/panel-diario']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/novedades']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/reportes/analisis']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/reportes/resumen-ia']").exists());
     }
 
     @Test

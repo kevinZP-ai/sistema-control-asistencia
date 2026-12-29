@@ -13,8 +13,18 @@ spring:
     clean-disabled: false
 
 app:
+  asistencia:
+    cooldown-seconds: 60
+  uploads:
+    dir: ${java.io.tmpdir}/asistencia-test-uploads
+  ai:
+    enabled: false
+    ollama-url: http://127.0.0.1:1
+    model: llama3.2
+    timeout-seconds: 2
   security:
     jwt-secret: dGVzdC1zZWNyZXQta2V5LXNpc3RlbWEtY29udHJvbC1hc2lzdGVuY2lhLXNwcmludC0yLTIwMjY=
     jwt-expiration-minutes: 60
+    cors-allowed-origins: http://localhost:*,http://127.0.0.1:*
     max-failed-attempts: 5
     lock-duration-minutes: 15

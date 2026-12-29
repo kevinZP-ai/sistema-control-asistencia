@@ -12,6 +12,18 @@ desktop.ini
 # Secretos y entorno local
 .env
 .env.local
+.env.docker
+
+# Almacenamiento local de soportes
+uploads/
+backend/uploads/
+
+# Frontend Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
 
 # Compilados, logs y empaquetados locales
 target/
