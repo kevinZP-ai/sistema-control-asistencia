@@ -4,6 +4,8 @@ import { AuthProvider, defaultRouteForRole, useAuth } from './auth/AuthContext';
 import { ProtectedRoute, RoleGuard } from './auth/RouteGuards';
 import { ToastProvider } from './hooks/useToast';
 import { LoginPage } from './pages/LoginPage';
+import { MiHistorialPage, MiMarcacionPage } from './pages/MiMarcacionPage';
+import { PanelDiarioPage } from './pages/PanelDiarioPage';
 import { AppShell } from './components/AppShell';
 
 const queryClient = new QueryClient({
@@ -46,7 +48,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['ADMIN_RRHH', 'ADMIN_SISTEMA', 'SUPERVISOR']}>
-                      <PlaceholderView title="Control Diario de Asistencia" />
+                      <PanelDiarioPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
@@ -56,7 +58,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['EMPLEADO', 'SUPERVISOR', 'ADMIN_RRHH']}>
-                      <PlaceholderView title="Mi Marcación" />
+                      <MiMarcacionPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
@@ -66,7 +68,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['EMPLEADO', 'SUPERVISOR', 'ADMIN_RRHH']}>
-                      <PlaceholderView title="Mi Historial de Asistencia" />
+                      <MiHistorialPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
