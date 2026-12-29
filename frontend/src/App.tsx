@@ -6,6 +6,8 @@ import { ToastProvider } from './hooks/useToast';
 import { LoginPage } from './pages/LoginPage';
 import { MiHistorialPage, MiMarcacionPage } from './pages/MiMarcacionPage';
 import { PanelDiarioPage } from './pages/PanelDiarioPage';
+import { OrganizacionPage } from './pages/OrganizacionPage';
+import { NovedadesPage } from './pages/NovedadesPage';
 import { AppShell } from './components/AppShell';
 
 const queryClient = new QueryClient({
@@ -78,7 +80,7 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['ADMIN_RRHH', 'ADMIN_SISTEMA', 'SUPERVISOR']}>
-                      <PlaceholderView title="Empleados, Turnos y Festivos" />
+                      <OrganizacionPage />
                     </RoleGuard>
                   </ProtectedRoute>
                 }
@@ -87,7 +89,7 @@ export function App() {
                 path="/novedades"
                 element={
                   <ProtectedRoute>
-                    <PlaceholderView title="Gestión de Novedades" />
+                    <NovedadesPage />
                   </ProtectedRoute>
                 }
               />
