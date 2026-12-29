@@ -87,16 +87,6 @@ export function NovedadesPage() {
   });
   const [tipoError, setTipoError] = useState<string | null>(null);
 
-  // Abrir modal automáticamente si viene ?nueva=1 desde Portal Empleado
-  useEffect(() => {
-    if (searchParams.get('nueva') === '1' && canCreateRequest) {
-      setCreateOpen(true);
-      const next = new URLSearchParams(searchParams);
-      next.delete('nueva');
-      setSearchParams(next, { replace: true });
-    }
-  }, [searchParams, setSearchParams, canCreateRequest]);
-
   // --- Queries ---
   const { data: contadores } = useQuery({
     queryKey: ['novedades', 'contadores'],
@@ -161,6 +151,25 @@ export function NovedadesPage() {
     setFormError(null);
     setCreateOpen(true);
   };
+
+  // Abrir modal automáticamente si viene ?nueva=1 desde Portal Empleado
+  useEffect(() => {
+    if (searchParams.get('nueva') === '1' && canCreateRequest) {
+      setFormTipoId(activeTipos[0] ? String(activeTipos[0].id) : '');
+      setFormFechaInicio(clock.isoDate);
+      setFormFechaFin(clock.isoDate);
+      setFormHoraInicio('');
+      setFormHoraFin('');
+      setFormMotivo('');
+      setFormFile(null);
+      setFormFileError(null);
+      setFormError(null);
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('nueva');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams, canCreateRequest, activeTipos, clock.isoDate]);
 
   // --- Mutations ---
   const refreshNovedades = () => {
@@ -566,17 +575,19 @@ export function NovedadesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={selected.estado} />
-                  {selected.estado === 'PENDIENTE' && !isAdminTi && (
-                    <button
-                      type="button"
-                      onClick={() => cancelarMutation.mutate(selected.id)}
-                      disabled={cancelarMutation.isPending}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                    >
-                      <Ban className="h-3.5 w-3.5" />
-                      Cancelar solicitud
-                    </button>
-                  )}
+                  {selected.estado === 'PENDIENTE' &&
+                    selected.solicitanteUsuarioId !== null &&
+                    selected.solicitanteUsuarioId === usuario?.id && (
+                      <button
+                        type="button"
+                        onClick={() => cancelarMutation.mutate(selected.id)}
+                        disabled={cancelarMutation.isPending}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                        Cancelar solicitud
+                      </button>
+                    )}
                 </div>
               </div>
 
@@ -670,58 +681,79 @@ export function NovedadesPage() {
 
               {/* Panel de aprobación / rechazo */}
               {selected.estado === 'PENDIENTE' && canResolveRole && (
-                <div className="space-y-4 border-t border-slate-200 pt-5">
-                  <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-navy-900">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                rol === 'SUPERVISOR' &&
+                selected.solicitanteUsuarioId !== null &&
+                selected.solicitanteUsuarioId === usuario?.id ? (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <span>
-                      Al aprobar, las jornadas laborables no festivas del rango se marcarán automáticamente como{' '}
-                      <strong>JUSTIFICADO</strong> en el control de asistencia.
+                      Por segregación de funciones, un supervisor no puede aprobar ni rechazar su propia solicitud. Esta
+                      novedad debe ser resuelta por Administración de RR.HH.
                     </span>
                   </div>
+                ) : (
+                  <div className="space-y-4 border-t border-slate-200 pt-5">
+                    <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-navy-900">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                      <span>
+                        {selected.justificaAusencia ? (
+                          <>
+                            Al aprobar, las jornadas laborables no festivas del rango se marcarán automáticamente como{' '}
+                            <strong>JUSTIFICADO</strong> en el control de asistencia.
+                          </>
+                        ) : (
+                          <>
+                            Este tipo de novedad quedará registrado en el historial sin modificar ausencias a estado
+                            JUSTIFICADO.
+                          </>
+                        )}
+                      </span>
+                    </div>
 
-                  <div>
-                    <label htmlFor="resolucion-comentario" className="block text-xs font-semibold text-slate-700">
-                      Comentario de resolución (obligatorio al rechazar)
-                    </label>
-                    <textarea
-                      id="resolucion-comentario"
-                      rows={3}
-                      value={comentario}
-                      onChange={(e) => {
-                        setComentario(e.target.value);
-                        if (resolucionError) setResolucionError(null);
-                      }}
-                      placeholder="Indique observaciones de aprobación o el motivo detallado del rechazo..."
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-navy-600 focus:outline-none"
-                    />
-                    {resolucionError && (
-                      <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">
-                        {resolucionError}
-                      </p>
-                    )}
-                  </div>
+                    <div>
+                      <label htmlFor="resolucion-comentario" className="block text-xs font-semibold text-slate-700">
+                        Comentario de resolución (obligatorio al rechazar)
+                      </label>
+                      <textarea
+                        id="resolucion-comentario"
+                        rows={3}
+                        value={comentario}
+                        onChange={(e) => {
+                          setComentario(e.target.value);
+                          if (resolucionError) setResolucionError(null);
+                        }}
+                        placeholder="Indique observaciones de aprobación o el motivo detallado del rechazo..."
+                        className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-navy-600 focus:outline-none"
+                      />
+                      {resolucionError && (
+                        <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">
+                          {resolucionError}
+                        </p>
+                      )}
+                    </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleRechazar}
-                      disabled={rechazarMutation.isPending || aprobarMutation.isPending}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                    >
-                      <XCircle className="h-4 w-4" />
-                      {rechazarMutation.isPending ? 'Rechazando...' : 'Rechazar'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleAprobar}
-                      disabled={aprobarMutation.isPending || rechazarMutation.isPending}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      {aprobarMutation.isPending ? 'Aprobando...' : 'Aprobar novedad'}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-end gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleRechazar}
+                        disabled={rechazarMutation.isPending || aprobarMutation.isPending}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      >
+                        <XCircle className="h-4 w-4" />
+                        {rechazarMutation.isPending ? 'Rechazando...' : 'Rechazar'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAprobar}
+                        disabled={aprobarMutation.isPending || rechazarMutation.isPending}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        {aprobarMutation.isPending ? 'Aprobando...' : 'Aprobar novedad'}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )
               )}
             </div>
           )}

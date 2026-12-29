@@ -169,6 +169,21 @@ class AsistenciaIntegrationTest {
                                 """.formatted(emp3Id)))
                 .andExpect(status().isBadRequest());
 
+        // Ajuste de SALIDA en fecha sin ENTRADA previa -> 409 Conflict (no crea PRESENTE corrupto)
+        mockMvc.perform(post("/api/v1/marcaciones/ajustes")
+                        .header("Authorization", "Bearer " + tokenRrhh)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "empleadoId": %d,
+                                  "fecha": "2026-12-30",
+                                  "tipo": "SALIDA",
+                                  "fechaHoraRegistro": "2026-12-30T17:00:00-05:00",
+                                  "motivoAjuste": "Intento invalido de salida sin entrada previa"
+                                }
+                                """.formatted(emp3Id)))
+                .andExpect(status().isConflict());
+
         // Ajuste válido corrige la entrada del 15-dic (de 08:14:09 RETARDO a 07:59:00 PRESENTE) sin borrar la marcación original
         mockMvc.perform(post("/api/v1/marcaciones/ajustes")
                         .header("Authorization", "Bearer " + tokenRrhh)

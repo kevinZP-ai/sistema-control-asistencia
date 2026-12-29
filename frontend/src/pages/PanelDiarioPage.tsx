@@ -31,6 +31,7 @@ const STATUS_PILLS: Array<{ value: EstadoAsistencia | ''; label: string }> = [
   { value: 'AUSENTE', label: 'Ausente' },
   { value: 'JUSTIFICADO', label: 'Justificado' },
   { value: 'INCOMPLETO', label: 'Incompleto' },
+  { value: 'SALIDA_ANTICIPADA', label: 'Salida anticipada' },
 ];
 
 export function PanelDiarioPage() {
@@ -48,8 +49,8 @@ export function PanelDiarioPage() {
   const [estadoFiltro, setEstadoFiltro] = useState<EstadoAsistencia | ''>('');
   const [busqueda, setBusqueda] = useState('');
 
-  // Resumen IA rápido del día
-  const [resumenDia, setResumenDia] = useState<{ texto: string; modelo: string } | null>(null);
+  // Resumen IA rápido del día (con fecha capturada para evitar desincronización)
+  const [resumenDia, setResumenDia] = useState<{ texto: string; modelo: string; fecha: string } | null>(null);
 
   // Modal ajuste auditado (RF-13)
   const [ajusteOpen, setAjusteOpen] = useState(false);
@@ -65,6 +66,12 @@ export function PanelDiarioPage() {
   const { data: departamentos = [] } = useQuery({
     queryKey: ['departamentos'],
     queryFn: orgApi.listarDepartamentos,
+  });
+
+  const { data: empleadosActivosModal } = useQuery({
+    queryKey: ['empleados', 'activos-panel-ajuste'],
+    queryFn: () => orgApi.listarEmpleados({ estado: 'ACTIVO', page: 0, size: 200 }),
+    enabled: isRrhh && ajusteOpen,
   });
 
   const { data: panel, isLoading } = useQuery({
@@ -93,7 +100,7 @@ export function PanelDiarioPage() {
         promptUsuario: `Resume la puntualidad, retardos y ausencias de la jornada del ${fecha}.`,
       }),
     onSuccess: (res) => {
-      setResumenDia({ texto: res.resumenIa, modelo: res.modeloIa });
+      setResumenDia({ texto: res.resumenIa, modelo: res.modeloIa, fecha });
     },
     onError: (err) => {
       showToast('error', err instanceof ApiClientError ? err.message : 'No se pudo consultar el resumen IA.');
@@ -302,7 +309,7 @@ export function PanelDiarioPage() {
             </button>
             <div className="flex items-center gap-2 text-xs font-bold text-violet-800">
               <Sparkles className="h-4 w-4" />
-              <span>Resumen inteligente de la jornada — {formatShortDate(fecha)}</span>
+              <span>Resumen inteligente de la jornada — {formatShortDate(resumenDia.fecha)}</span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-violet-700">
                 {resumenDia.modelo}
               </span>
@@ -483,11 +490,17 @@ export function PanelDiarioPage() {
               onChange={(e) => setAjusteEmpId(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             >
-              {(panel?.registros ?? []).map((r) => (
-                <option key={r.empleadoId} value={r.empleadoId}>
-                  {r.codigoEmpleado} — {r.nombreCompleto}
-                </option>
-              ))}
+              {empleadosActivosModal?.content?.length
+                ? empleadosActivosModal.content.map((emp) => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.codigoEmpleado} — {emp.nombres} {emp.apellidos}
+                    </option>
+                  ))
+                : (panel?.registros ?? []).map((r) => (
+                    <option key={r.empleadoId} value={r.empleadoId}>
+                      {r.codigoEmpleado} — {r.nombreCompleto}
+                    </option>
+                  ))}
             </select>
           </div>
 

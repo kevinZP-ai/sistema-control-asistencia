@@ -61,6 +61,7 @@ describe('NovedadesPage', () => {
         {
           id: 10,
           empleadoId: 3,
+          solicitanteUsuarioId: 4,
           codigoEmpleado: 'EMP-003',
           empleadoNombre: 'Mateo Vargas',
           departamentoId: 1,

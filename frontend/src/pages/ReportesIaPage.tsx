@@ -166,9 +166,14 @@ export function ReportesIaPage() {
   const [detailPage, setDetailPage] = useState(0);
   const [histPage, setHistPage] = useState(0);
 
-  // Asistente IA
+  // Asistente IA (guarda contexto aplicado para evitar etiquetas desincronizadas)
   const [prompt, setPrompt] = useState('');
-  const [resumenIa, setResumenIa] = useState<ResumenIaResponse | null>(null);
+  const [resumenIa, setResumenIa] = useState<{
+    data: ResumenIaResponse;
+    desde: string;
+    hasta: string;
+    deptName: string;
+  } | null>(null);
   const [exporting, setExporting] = useState<'csv' | 'pdf' | null>(null);
 
   // --- Queries ---
@@ -213,7 +218,12 @@ export function ReportesIaPage() {
         promptUsuario: textoPrompt.trim() || undefined,
       }),
     onSuccess: (res) => {
-      setResumenIa(res);
+      setResumenIa({
+        data: res,
+        desde: applied.desde,
+        hasta: applied.hasta,
+        deptName: appliedDeptName,
+      });
       queryClient.invalidateQueries({ queryKey: ['reportes', 'historial'] });
       if (!res.iaLlmDisponible) {
         showToast('info', 'Resumen generado con motor analítico local (Ollama no disponible en este equipo).');
@@ -237,11 +247,13 @@ export function ReportesIaPage() {
     }
     const diffDays =
       (new Date(`${draftHasta}T00:00:00`).getTime() - new Date(`${draftDesde}T00:00:00`).getTime()) /
-      86_400_000;
+        86_400_000 +
+      1;
     if (diffDays > 366) {
       setFilterError('El rango máximo permitido por consulta es de 366 días.');
       return;
     }
+    setResumenIa(null);
     setApplied({
       desde: draftDesde,
       hasta: draftHasta,
@@ -380,6 +392,7 @@ export function ReportesIaPage() {
             <form onSubmit={handleIaSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
               <input
                 type="text"
+                maxLength={500}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 aria-label="Consulta al Asistente de Reportes IA"
@@ -417,25 +430,25 @@ export function ReportesIaPage() {
                   <span className="text-xs font-extrabold text-violet-800">Resumen Ejecutivo IA</span>
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                      {formatShortDate(applied.desde)} – {formatShortDate(applied.hasta)}
+                      {formatShortDate(resumenIa.desde)} – {formatShortDate(resumenIa.hasta)}
                     </span>
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                      {appliedDeptName}
+                      {resumenIa.deptName}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${
-                        resumenIa.iaLlmDisponible
+                        resumenIa.data.iaLlmDisponible
                           ? 'bg-emerald-50 text-emerald-700'
                           : 'bg-amber-50 text-amber-800'
                       }`}
                     >
                       <Info className="h-3 w-3" />
-                      {resumenIa.modeloIa}
+                      {resumenIa.data.modeloIa}
                     </span>
                   </div>
                 </div>
                 <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                  {resumenIa.resumenIa}
+                  {resumenIa.data.resumenIa}
                 </div>
               </div>
             )}

@@ -146,8 +146,9 @@ export function OrganizacionPage() {
 
   const openCreateEmp = () => {
     setEditingEmp(null);
+    const primerActivo = departamentos.find((d) => d.activo);
     setEmpForm({
-      departamentoId: departamentos[0] ? String(departamentos[0].id) : '',
+      departamentoId: primerActivo ? String(primerActivo.id) : '',
       codigoEmpleado: '',
       documentoIdentidad: '',
       nombres: '',
@@ -1088,7 +1089,11 @@ export function OrganizacionPage() {
       <Modal
         open={empModalOpen}
         title={editingEmp ? 'Editar empleado' : 'Registrar nuevo empleado'}
-        subtitle="El alta crea simultáneamente el perfil laboral y la cuenta de acceso corporativa."
+        subtitle={
+          editingEmp
+            ? 'Actualiza los datos laborales y el departamento asignado al colaborador.'
+            : 'El alta crea simultáneamente el perfil laboral y la cuenta de acceso corporativa.'
+        }
         onClose={() => setEmpModalOpen(false)}
         maxWidthClass="max-w-2xl"
       >

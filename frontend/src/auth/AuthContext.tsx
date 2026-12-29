@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
 import { configureApiAuth } from '../api/client';
 import { authApi } from '../api/endpoints';
 import type { RolUsuario, UsuarioMe } from '../types/api';
@@ -49,34 +58,50 @@ function readStoredSession(): StoredSession | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useContext(QueryClientContext);
   const [session, setSession] = useState<StoredSession | null>(() => readStoredSession());
   const [sessionExpiredNotice, setSessionExpiredNotice] = useState<string | null>(null);
 
-  const logout = useCallback((reason?: string) => {
-    localStorage.removeItem(SESSION_STORAGE_KEY);
-    setSession(null);
-    if (reason) {
-      setSessionExpiredNotice(reason);
-    }
-  }, []);
+  const sessionRef = useRef<StoredSession | null>(session);
+  sessionRef.current = session;
 
-  const login = useCallback(async (email: string, password: string): Promise<UsuarioMe> => {
-    const res = await authApi.login(email.trim(), password);
-    const next: StoredSession = { token: res.accessToken, usuario: res.usuario };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
-    setSession(next);
-    setSessionExpiredNotice(null);
-    return res.usuario;
-  }, []);
+  const logout = useCallback(
+    (reason?: string) => {
+      sessionRef.current = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      queryClient?.clear();
+      setSession(null);
+      if (reason) {
+        setSessionExpiredNotice(reason);
+      }
+    },
+    [queryClient]
+  );
+
+  const logoutRef = useRef(logout);
+  logoutRef.current = logout;
+
+  // Registro síncrono antes del montaje de efectos hijos (evita race condition en F5 y post-login)
+  configureApiAuth(
+    () => sessionRef.current?.token ?? null,
+    () => logoutRef.current('Tu sesión ha expirado o la cuenta fue desactivada. Inicia sesión nuevamente.')
+  );
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<UsuarioMe> => {
+      const res = await authApi.login(email.trim(), password);
+      const next: StoredSession = { token: res.accessToken, usuario: res.usuario };
+      sessionRef.current = next;
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+      queryClient?.clear();
+      setSession(next);
+      setSessionExpiredNotice(null);
+      return res.usuario;
+    },
+    [queryClient]
+  );
 
   const clearExpiredNotice = useCallback(() => setSessionExpiredNotice(null), []);
-
-  useEffect(() => {
-    configureApiAuth(
-      () => session?.token ?? null,
-      () => logout('Tu sesión ha expirado o la cuenta fue desactivada. Inicia sesión nuevamente.')
-    );
-  }, [session?.token, logout]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

@@ -243,6 +243,7 @@ export interface CierreDiarioResponse {
 export interface NovedadResponse {
   id: number;
   empleadoId: number;
+  solicitanteUsuarioId: number | null;
   codigoEmpleado: string;
   empleadoNombre: string;
   departamentoId: number;

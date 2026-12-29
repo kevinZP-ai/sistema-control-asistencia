@@ -100,6 +100,12 @@ public class NovedadService {
         if (fechaFin.isBefore(fechaInicio)) {
             throw new BadRequestException("La fecha de fin no puede ser anterior a la fecha de inicio.");
         }
+        if (java.time.temporal.ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1 > 366) {
+            throw new BadRequestException("El rango máximo permitido para una novedad es de 366 días.");
+        }
+        if ((horaInicio != null) != (horaFin != null)) {
+            throw new BadRequestException("Para un permiso parcial por horas debe indicar tanto hora de inicio como hora de fin.");
+        }
         if (horaInicio != null && horaFin != null && !horaFin.isAfter(horaInicio)) {
             throw new BadRequestException("La hora de fin debe ser posterior a la hora de inicio.");
         }

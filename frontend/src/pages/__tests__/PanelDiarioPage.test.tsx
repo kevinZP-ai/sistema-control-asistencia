@@ -43,6 +43,28 @@ describe('PanelDiarioPage', () => {
     vi.spyOn(orgApi, 'listarDepartamentos').mockResolvedValue([
       { id: 2, codigo: 'TEC', nombre: 'Tecnología', descripcion: null, supervisorId: 2, supervisorNombre: 'Carlos Ramírez', activo: true, creadoEn: '2026-01-01T00:00:00Z' },
     ]);
+    vi.spyOn(orgApi, 'listarEmpleados').mockResolvedValue({
+      content: [
+        {
+          id: 3,
+          usuarioId: 4,
+          email: 'empleado@empresa.com',
+          rol: 'EMPLEADO',
+          departamentoId: 2,
+          departamentoNombre: 'Tecnología',
+          codigoEmpleado: 'EMP-003',
+          documentoIdentidad: '1018940221',
+          nombres: 'Mateo',
+          apellidos: 'Vargas',
+          cargo: 'Desarrollador Backend',
+          telefono: '3007778899',
+          fechaIngreso: '2025-03-10',
+          fechaRetiro: null,
+          estado: 'ACTIVO',
+        },
+      ],
+      page: { size: 200, number: 0, totalElements: 1, totalPages: 1 },
+    });
     vi.spyOn(asistenciaApi, 'panelDiario').mockResolvedValue({
       fecha: '2026-12-28',
       esFestivo: false,

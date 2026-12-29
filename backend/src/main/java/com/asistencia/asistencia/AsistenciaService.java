@@ -166,15 +166,21 @@ public class AsistenciaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado con ID: " + request.empleadoId()));
         Turno turno = buscarTurnoVigente(empleado.getId(), request.fecha());
 
-        AsistenciaDiaria asistencia = asistenciaRepository.findByEmpleadoIdAndFecha(empleado.getId(), request.fecha())
-                .orElseGet(() -> {
-                    AsistenciaDiaria nueva = new AsistenciaDiaria();
-                    nueva.setEmpleado(empleado);
-                    nueva.setFecha(request.fecha());
-                    nueva.setTurno(turno);
-                    nueva.setEstado(EstadoAsistencia.PRESENTE);
-                    return asistenciaRepository.saveAndFlush(nueva);
-                });
+        Optional<AsistenciaDiaria> existenteOpt = asistenciaRepository.findByEmpleadoIdAndFecha(empleado.getId(), request.fecha());
+        if (request.tipo() == TipoMarcacion.SALIDA
+                && (existenteOpt.isEmpty() || existenteOpt.get().getFechaHoraEntrada() == null)) {
+            throw new BusinessConflictException("No se puede registrar un ajuste de SALIDA sin una ENTRADA previa en la jornada.");
+        }
+
+        AsistenciaDiaria asistencia = existenteOpt.orElseGet(() -> {
+            AsistenciaDiaria nueva = new AsistenciaDiaria();
+            nueva.setEmpleado(empleado);
+            nueva.setFecha(request.fecha());
+            nueva.setTurno(turno);
+            nueva.setEstado(EstadoAsistencia.PRESENTE);
+            return asistenciaRepository.saveAndFlush(nueva);
+        });
+        boolean eraIncompleto = asistencia.getEstado() == EstadoAsistencia.INCOMPLETO;
 
         if (request.marcacionCorregidaId() != null) {
             Marcacion original = marcacionRepository.findById(request.marcacionCorregidaId())
@@ -211,9 +217,17 @@ public class AsistenciaService {
         marcacionRepository.findTopByAsistenciaDiariaIdAndTipoOrderByIdDesc(asistencia.getId(), TipoMarcacion.SALIDA)
                 .ifPresent(m -> asistencia.setFechaHoraSalida(m.getFechaHoraRegistro()));
 
+        asistencia.setObservaciones(null);
         recalcularJornada(asistencia, asistencia.getTurno());
+        if (eraIncompleto && asistencia.getFechaHoraSalida() == null) {
+            asistencia.setEstado(EstadoAsistencia.INCOMPLETO);
+        }
         String nota = "Ajuste auditado (" + request.tipo().name() + "): " + motivo;
-        asistencia.setObservaciones(nota);
+        if (asistencia.getObservaciones() != null && !asistencia.getObservaciones().isBlank()) {
+            asistencia.setObservaciones(nota + " · " + asistencia.getObservaciones());
+        } else {
+            asistencia.setObservaciones(nota);
+        }
         AsistenciaDiaria guardada = asistenciaRepository.saveAndFlush(asistencia);
 
         Map<String, Object> estadoNuevo = new LinkedHashMap<>();
@@ -423,6 +437,7 @@ public class AsistenciaService {
         long sinRegistro = 0;
         long entradasATiempo = 0;
 
+        long entradasConRetardo = 0;
         List<PanelDiarioResponse.PanelDiarioRegistroItem> todos = new ArrayList<>();
         for (Empleado emp : empleadosVigentes) {
             AsistenciaDiaria a = asistenciaPorEmp.get(emp.getId());
@@ -431,8 +446,12 @@ public class AsistenciaService {
             if (a == null) {
                 sinRegistro++;
             } else {
-                if (a.getFechaHoraEntrada() != null && a.getMinutosRetardo() == 0) {
-                    entradasATiempo++;
+                if (a.getFechaHoraEntrada() != null) {
+                    if (a.getMinutosRetardo() == 0) {
+                        entradasATiempo++;
+                    } else {
+                        entradasConRetardo++;
+                    }
                 }
                 switch (a.getEstado()) {
                     case PRESENTE -> presentes++;
@@ -474,7 +493,7 @@ public class AsistenciaService {
                         || item.departamentoNombre().toLowerCase().contains(filtroTexto))
                 .toList();
 
-        long denomPuntualidad = entradasATiempo + retardos;
+        long denomPuntualidad = entradasATiempo + entradasConRetardo;
         double puntualidad = denomPuntualidad == 0
                 ? 0.0
                 : Math.round((entradasATiempo * 1000.0) / denomPuntualidad) / 10.0;

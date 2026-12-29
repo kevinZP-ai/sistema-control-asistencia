@@ -113,9 +113,11 @@ export async function apiDownload(
 
   const url = URL.createObjectURL(blob);
   if (openInNewTab) {
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return;
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (opened) {
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return;
+    }
   }
 
   const link = document.createElement('a');

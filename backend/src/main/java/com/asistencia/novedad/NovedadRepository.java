@@ -28,7 +28,7 @@ public interface NovedadRepository extends JpaRepository<Novedad, Long> {
             @Param("fechaFin") LocalDate fechaFin
     );
 
-    @EntityGraph(attributePaths = {"empleado", "empleado.departamento", "tipoNovedad", "aprobador"})
+    @EntityGraph(attributePaths = {"empleado", "empleado.usuario", "empleado.departamento", "tipoNovedad", "aprobador"})
     @Query("""
             SELECT n FROM Novedad n
             JOIN n.empleado e

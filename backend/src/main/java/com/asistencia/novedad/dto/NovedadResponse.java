@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 public record NovedadResponse(
         Long id,
         Long empleadoId,
+        Long solicitanteUsuarioId,
         String codigoEmpleado,
         String empleadoNombre,
         Long departamentoId,
@@ -41,6 +42,7 @@ public record NovedadResponse(
         return new NovedadResponse(
                 n.getId(),
                 emp.getId(),
+                emp.getUsuario() != null ? emp.getUsuario().getId() : null,
                 emp.getCodigoEmpleado(),
                 emp.getNombres() + " " + emp.getApellidos(),
                 dep.getId(),

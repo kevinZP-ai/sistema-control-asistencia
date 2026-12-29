@@ -247,7 +247,7 @@ public class ReporteService {
         if (hasta.isBefore(desde)) {
             throw new BadRequestException("La fecha 'hasta' no puede ser anterior a 'desde'.");
         }
-        if (ChronoUnit.DAYS.between(desde, hasta) > MAX_DIAS_RANGO) {
+        if (ChronoUnit.DAYS.between(desde, hasta) + 1 > MAX_DIAS_RANGO) {
             throw new BadRequestException("El rango máximo permitido para un reporte es de 366 días.");
         }
 
@@ -328,15 +328,19 @@ public class ReporteService {
             statsDep.putIfAbsent(depId, new long[]{0, 0, 0});
             nombreDep.putIfAbsent(depId, a.getEmpleado().getDepartamento().getNombre());
 
-            if (a.getFechaHoraEntrada() != null && a.getMinutosRetardo() == 0) {
-                entradasATiempo++;
-                statsDep.get(depId)[0]++;
+            if (a.getFechaHoraEntrada() != null) {
+                if (a.getMinutosRetardo() == 0) {
+                    entradasATiempo++;
+                    statsDep.get(depId)[0]++;
+                } else {
+                    totalRetardos++;
+                    statsDep.get(depId)[1]++;
+                }
             }
             switch (a.getEstado()) {
                 case PRESENTE -> totalPresentes++;
                 case RETARDO -> {
-                    totalRetardos++;
-                    statsDep.get(depId)[1]++;
+                    // Ya contabilizado en totalRetardos/statsDep por minutosRetardo > 0
                 }
                 case AUSENTE -> {
                     totalAusencias++;
@@ -420,7 +424,7 @@ public class ReporteService {
         List<ReporteDetalleItem> detalle = todasAsistencias.stream()
                 .filter(a -> switch (tipoReporte) {
                     case ASISTENCIA -> true;
-                    case RETARDOS -> a.getEstado() == EstadoAsistencia.RETARDO;
+                    case RETARDOS -> a.getFechaHoraEntrada() != null && a.getMinutosRetardo() > 0;
                     case AUSENCIAS -> a.getEstado() == EstadoAsistencia.AUSENTE;
                     case NOVEDADES -> a.getNovedadId() != null || a.getEstado() == EstadoAsistencia.JUSTIFICADO;
                 })
@@ -545,7 +549,7 @@ public class ReporteService {
         String val = raw;
         if (!val.isEmpty()) {
             char first = val.charAt(0);
-            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r' || first == '\n') {
                 val = "'" + val;
             }
         }

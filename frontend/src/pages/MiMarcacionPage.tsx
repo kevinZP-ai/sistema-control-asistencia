@@ -289,11 +289,7 @@ export function MiMarcacionPage() {
 
 export function MiHistorialPage() {
   const clock = useServerClock(true);
-  const [desde, setDesde] = useState(() => {
-    const d = new Date();
-    d.setDate(1);
-    return d.toISOString().slice(0, 10);
-  });
+  const [desde, setDesde] = useState(() => `${clock.isoDate.slice(0, 7)}-01`);
   const [hasta, setHasta] = useState(() => clock.isoDate);
   const [page, setPage] = useState(0);
 

@@ -26,7 +26,7 @@ public interface MarcacionRepository extends JpaRepository<Marcacion, Long> {
             WHERE m.asistenciaDiaria.empleado.id = :empleadoId
               AND m.tipo = :tipo
               AND m.esAjuste = false
-              AND m.fechaHoraRegistro >= :desde
+              AND m.fechaHoraRegistro > :desde
             ORDER BY m.fechaHoraRegistro DESC
             """)
     List<Marcacion> findRecientesPorEmpleadoYTipo(
